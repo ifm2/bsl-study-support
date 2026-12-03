@@ -20,6 +20,12 @@ Dictionary is the starting view. It shows vocabulary cards grouped by category, 
 - **Autoplay** plays the visible videos muted and looping, subject to your browser's playback limits.
 - **Show entry ID & workbook page** is off by default for a less cluttered view. Switch it on when you want to see reference details.
 
+## Resources page
+
+Choose **Resources** beside the level selector to open the resource library. Search by name, topic or tag, filter to a category, or show only resources marked free. Resource cards and the featured carousel use the published records in `data/resources-public.json`.
+
+To review and manage resources on your computer, run `node tools/resources_editor_server.js` from the repository root and open `http://127.0.0.1:4175/ResourceReviewer.html`. Open `http://127.0.0.1:4175/resources.html` to preview the public page; the server root remains the regular dictionary homepage. The reviewer supports separate resource and featured images, uploads images under `images/resources/`, and refreshes the sanitised public JSON and JavaScript runtime copy when you save. It can discover possible images from public resource websites; review candidates before selecting them. Draft and hidden resources stay out of the public files; private editorial notes and image-review flags are removed from them. `ResourceReviewer.html` and the editor server are excluded from the GitHub Pages site. See [the resource editor guide](RESOURCE_EDITOR.md) for details and discovery limits.
+
 ## Practice mode
 
 Practice shows one sign at a time. Select a category or leave **All categories** selected to practise the whole lesson or topic. Search can also narrow the set.

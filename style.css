@@ -43,6 +43,7 @@ header p{font-size:13px;margin:0;color:#d7f0ed}
 .player .signbsl-player iframe{width:100%;height:100%;border:0}
 .level-picker{display:flex;align-items:center;gap:12px;margin-top:12px;font-size:13px;font-weight:700}
 .level-picker select{max-width:100%;min-width:0;padding:9px 12px;border:1px solid #bcd5d2;border-radius:9px;background:#fff;color:#17333b;font:inherit}
+.resources-link{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:8px 14px;border:1px solid #b8d9d2;border-radius:9px;background:#e9f7f1;color:#145c62;font-size:13px;font-weight:800;text-decoration:none;white-space:nowrap}.resources-link:hover{background:#d4eee3}.resources-link:focus-visible{outline:3px solid #e7a831;outline-offset:3px}
 .check-control{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:#315a61;cursor:pointer}
 .check-control input{width:18px;height:18px;margin:0;accent-color:#116a6b;flex-shrink:0}
 .practice-settings{display:flex;gap:24px;flex-wrap:wrap;margin:20px 0 10px}

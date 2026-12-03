@@ -1,0 +1,4 @@
+exclude:
+  - tools/
+  - data/resources-master.json
+  - ResourceReviewer.html
