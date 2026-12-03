@@ -50,7 +50,9 @@ function videoCounts(rows) {
  return counts;
 }
 function countSummary(counts) {
- return `${counts.Verified} Verified Videos · ${counts.Unverified} Unverified Videos · ${counts.Missing} Missing Videos`;
+ const available=counts.Verified+counts.Unverified;
+ const missing=`${counts.Missing} Missing ${counts.Missing===1?'Video':'Videos'}`;
+ return `${counts.Verified}/${available} Videos Verified · ${missing}`;
 }
 const feedbackEmail=$('feedback-email');
 feedbackEmail?.addEventListener('click',event=>{
@@ -88,7 +90,7 @@ const topicEmoji = {'Work Life':'💼','The Home':'🏠','Education':'🎓','Peo
 let currentLevel=1, currentLesson=1, vocabulary=[], categories=[];
 function updateFooterVideoCounts() {
  const all=$('site-video-totals'),lesson=$('lesson-video-totals');
- if(all)all.textContent=`This website is a work in progress. Current status:\nAcross all lessons: ${countSummary(videoCounts(allVocabulary))}.`;
+ if(all)all.textContent=`Across all lessons: ${countSummary(videoCounts(allVocabulary))}.`;
  if(lesson){
   const label=[2,4].includes(currentLevel)?`topic ${currentLesson}`:`Lesson ${currentLesson}`;
   lesson.textContent=`Across ${label}: ${countSummary(videoCounts(vocabulary))}.`;
