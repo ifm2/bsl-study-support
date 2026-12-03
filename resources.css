@@ -35,7 +35,7 @@
 .resources-page .resource-filters{align-items:center;gap:10px;margin:0 0 6px}
 .resources-page .category-filters{gap:6px}
 .resources-page .category-filter{padding:6px 10px;border-color:#dce5e7;border-radius:7px;color:#3d5c60;font-size:12px;font-weight:600}
-.resources-page .category-filter:hover,.resources-page .category-filter.active{border-color:#064c59;background:#064c59}
+.resources-page .category-filter:hover,.resources-page .category-filter.active{border-color:#064c59;background:#064c59;color:#fff}
 .resources-page .free-filter{margin:0;padding:6px 9px;border-color:#dce5e7;border-radius:7px;font-size:12px;font-weight:600}
 .resources-page .resource-count{margin:8px 0 12px;color:#718083;font-size:12px}
 .resources-page .resource-group{margin:20px 0 24px}

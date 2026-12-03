@@ -10,7 +10,7 @@
   "categories": [
     {
       "id": "dictionaries",
-      "name": "Dictionaries & Vocabulary",
+      "name": "Dictionaries",
       "description": "Look up unfamiliar signs, explore vocabulary and discover regional variations.",
       "icon": "📖",
       "sortOrder": 1
@@ -20,14 +20,14 @@
       "name": "Apps & Online Courses",
       "description": "Develop your BSL skills through structured lessons and independent learning.",
       "icon": "🌱",
-      "sortOrder": 2
+      "sortOrder": 3
     },
     {
       "id": "practice",
-      "name": "Games & Practice",
+      "name": "Games",
       "description": "Build confidence through interactive games, quizzes and practical exercises.",
       "icon": "🎯",
-      "sortOrder": 3
+      "sortOrder": 2
     },
     {
       "id": "learn-bsl",
@@ -104,8 +104,8 @@
       "id": "spread-the-sign",
       "name": "Spread the Sign",
       "category": "dictionaries",
-      "description": "An international sign language dictionary. Choose British Sign Language when searching.",
-      "bestFor": "Explore vocabulary across sign languages.",
+      "description": "An international sign language dictionary. Select British Sign Language (BSL) in the language menu before searching.",
+      "bestFor": "Look up BSL vocabulary after selecting British Sign Language (BSL).",
       "image": "",
       "imageAlt": "",
       "links": [
@@ -129,10 +129,10 @@
       "featuredOrder": 0,
       "featuredLabel": "",
       "featuredDescription": "",
-      "sortOrder": 1,
+      "sortOrder": 3,
       "lastVerified": "",
       "editorialNotes": "The dictionary covers multiple sign languages; remind learners to choose BSL.",
-      "status": "draft",
+      "status": "published",
       "imageSource": "",
       "imageFit": "contain",
       "featuredImage": "",
@@ -171,7 +171,7 @@
       "featuredOrder": 0,
       "featuredLabel": "",
       "featuredDescription": "",
-      "sortOrder": 1,
+      "sortOrder": 4,
       "lastVerified": "2026-12-03",
       "editorialNotes": "",
       "status": "published",
@@ -212,7 +212,7 @@
       "featuredOrder": 0,
       "featuredLabel": "",
       "featuredDescription": "",
-      "sortOrder": 1,
+      "sortOrder": 2,
       "lastVerified": "2026-12-03",
       "editorialNotes": "",
       "status": "published",

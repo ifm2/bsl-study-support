@@ -10,7 +10,7 @@
   "categories": [
     {
       "id": "dictionaries",
-      "name": "Dictionaries & Vocabulary",
+      "name": "Dictionaries",
       "description": "Look up unfamiliar signs, explore vocabulary and discover regional variations.",
       "icon": "📖",
       "sortOrder": 1
@@ -20,14 +20,14 @@
       "name": "Apps & Online Courses",
       "description": "Develop your BSL skills through structured lessons and independent learning.",
       "icon": "🌱",
-      "sortOrder": 2
+      "sortOrder": 3
     },
     {
       "id": "practice",
-      "name": "Games & Practice",
+      "name": "Games",
       "description": "Build confidence through interactive games, quizzes and practical exercises.",
       "icon": "🎯",
-      "sortOrder": 3
+      "sortOrder": 2
     },
     {
       "id": "learn-bsl",
@@ -98,6 +98,44 @@
       "featuredImageFit": "contain"
     },
     {
+      "id": "spread-the-sign",
+      "name": "Spread the Sign",
+      "category": "dictionaries",
+      "description": "An international sign language dictionary. Select British Sign Language (BSL) in the language menu before searching.",
+      "bestFor": "Look up BSL vocabulary after selecting British Sign Language (BSL).",
+      "image": "",
+      "imageAlt": "",
+      "links": [
+        {
+          "label": "Visit Spread the Sign",
+          "platform": "website",
+          "url": "https://www.spreadthesign.com/"
+        }
+      ],
+      "pricing": "unknown",
+      "pricingNote": "",
+      "levels": [],
+      "tags": [
+        "dictionary",
+        "international",
+        "variations"
+      ],
+      "deafLed": "unknown",
+      "deafTaught": "unknown",
+      "featured": false,
+      "featuredOrder": 0,
+      "featuredLabel": "",
+      "featuredDescription": "",
+      "sortOrder": 3,
+      "lastVerified": "",
+      "imageSource": "",
+      "imageFit": "contain",
+      "featuredImage": "",
+      "featuredImageAlt": "",
+      "featuredImageSource": "",
+      "featuredImageFit": "contain"
+    },
+    {
       "id": "ssc-bsl-glossary",
       "name": "Scottish Sensory Centre BSL Glossary",
       "category": "dictionaries",
@@ -127,7 +165,7 @@
       "featuredOrder": 0,
       "featuredLabel": "",
       "featuredDescription": "",
-      "sortOrder": 1,
+      "sortOrder": 4,
       "lastVerified": "2026-12-03",
       "imageSource": "https://www.ssc.education.ed.ac.uk/BSL/pictures/bslappicon.gif",
       "imageFit": "contain",
@@ -165,7 +203,7 @@
       "featuredOrder": 0,
       "featuredLabel": "",
       "featuredDescription": "",
-      "sortOrder": 1,
+      "sortOrder": 2,
       "lastVerified": "2026-12-03",
       "imageSource": "https://bslsignbank.ucl.ac.uk/static/images/bslsignbank.png",
       "imageFit": "contain",
