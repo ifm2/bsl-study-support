@@ -5,3 +5,55 @@
 /* Distinct resource branding and learning-experience artwork */
 .resource-art.has-logo{padding:18px;background:#fff}.resource-art.has-logo .resource-logo-image{position:relative;inset:auto;width:auto;height:auto;max-width:82%;max-height:82%;object-fit:contain}.resource-art.has-logo.profile-image .resource-logo-image{width:94px;height:94px;max-width:72%;max-height:72%;border-radius:50%;object-fit:cover}.featured-card .resource-art{aspect-ratio:16/9;min-height:0;padding:0}.featured-card .resource-art.has-photo{padding:0}.featured-card .resource-art .featured-resource-image{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none}.featured-card .resource-art.featured-brand-fallback{display:flex;flex-direction:column;gap:8px;padding:18px}.featured-card .resource-art .featured-brand-logo{position:relative;inset:auto;width:auto;height:auto;max-width:150px;max-height:68px;object-fit:contain}.featured-brand-caption{position:relative;z-index:1;color:#365c62;font-size:12px;font-weight:750;text-align:center}.resource-art.has-logo:before,.resource-art.has-logo:after{display:none}.featured-card .resource-art.featured-brand-fallback:before,.featured-card .resource-art.featured-brand-fallback:after{display:block}
 .image-editor-section{margin:18px 0;padding:13px;border:1px solid #d8e5e2;border-radius:12px;background:#fbfdfc}.image-editor-section .form-section-title{margin:0 0 12px}.image-editor-section .image-preview{height:145px;margin:0 0 13px}.image-editor-section .featured-image-preview{height:auto;aspect-ratio:16/9}.image-editor-section .image-preview img{width:100%;height:100%;object-fit:contain}.image-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:2px 0 10px}.image-actions .secondary-button{margin:0}.upload-image-button{display:inline-flex;align-items:center;padding:9px 12px;border:1px solid #c8dbd7;border-radius:8px;background:#fff;color:#245c5c;font-size:12px;font-weight:750;cursor:pointer}.upload-image-button input{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}.upload-image-button:focus-within{outline:3px solid #e7a831;outline-offset:3px}.image-candidates{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin-top:10px}.image-candidate{display:grid;grid-template-rows:74px auto auto;gap:4px;min-width:0;padding:7px;border:1px solid #d7e4e1;border-radius:8px;background:#fff;color:#385c61;text-align:left;cursor:pointer}.image-candidate:hover{border-color:#16807b;background:#f3faf7}.image-candidate img{width:100%;height:74px;object-fit:contain;background:#f3f6f5}.image-candidate strong{font-size:10px;line-height:1.3}.image-candidate small{overflow:hidden;color:#778a8c;font-size:9px;text-overflow:ellipsis}.image-candidate-unavailable{opacity:.5}.image-review-toggle{display:flex;align-items:center;gap:8px;margin:14px 0;color:#536f72;font-size:12px;font-weight:700}.image-review-toggle input{width:17px;height:17px;margin:0;accent-color:#116a6b}.featured-preview-heading{margin-top:28px;padding-top:18px;border-top:1px solid #d9e5e2}
+
+/* Shared header is defined in style.css; keep the directory compact beneath it. */
+.resources-page .resources-main{max-width:1200px;padding-top:17px}
+.resources-page .featured-section,.resources-page .library-section{margin:0 0 30px}
+.resources-page .section-heading{align-items:center;margin-bottom:12px}
+.resources-page .section-heading h2{margin:0;color:#1e293b;font-size:24px;letter-spacing:-.02em}
+.resources-page .carousel-controls{gap:7px}
+.resources-page .carousel-button{width:34px;height:34px;border-color:#cbdadd;color:#064c59;font-size:19px}
+.resources-page .featured-track{grid-auto-columns:240px;align-items:start;gap:14px;padding:0 1px 8px;scrollbar-width:thin}
+.resources-page .resource-card{border:1px solid #dce5e7;border-radius:9px;box-shadow:none}
+.resources-page .featured-card .resource-art{min-height:0;aspect-ratio:16/9;background:#eaf5f5}
+.resources-page .featured-card .resource-art:before,.resources-page .featured-card .resource-art:after{display:none}
+.resources-page .featured-card .resource-art .featured-resource-image{object-fit:cover}
+.resources-page .featured-card .resource-card-body{gap:6px;padding:12px}
+.resources-page .featured-card h3{margin:0;color:#1e293b;font-size:16px}
+.resources-page .featured-label{display:none}
+.resources-page .featured-card .resource-description{color:#52666d;font-size:13px;line-height:1.45}
+.resources-page .featured-card .resource-meta{margin-top:0}
+.resources-page .featured-card .price-badge{padding:0;background:none;color:#52666d;font-size:12px;font-weight:600}
+.resources-page .featured-card .pricing-note{font-size:11px}
+.resources-page .featured-card .resource-links{margin-top:0;padding-top:8px}
+.resources-page .resource-link{color:#064c59;font-size:13px;font-weight:650}
+.resources-page .resource-link:after{content:none}
+.resources-page .library-title{justify-content:flex-start;gap:22px;margin:0 0 10px}
+.resources-page .library-title h2{flex:none}
+.resources-page .resource-search{display:flex;align-items:center;gap:8px;min-width:230px;color:#435d61;font-size:13px;font-weight:650;white-space:nowrap}
+.resources-page .resource-search input{max-width:300px;min-height:36px;padding:8px 10px;border:1px solid #dce5e7;border-radius:7px}
+.resources-page .resource-filters{align-items:center;gap:10px;margin:0 0 6px}
+.resources-page .category-filters{gap:6px}
+.resources-page .category-filter{padding:6px 10px;border-color:#dce5e7;border-radius:7px;color:#3d5c60;font-size:12px;font-weight:600}
+.resources-page .category-filter:hover,.resources-page .category-filter.active{border-color:#064c59;background:#064c59}
+.resources-page .free-filter{margin:0;padding:6px 9px;border-color:#dce5e7;border-radius:7px;font-size:12px;font-weight:600}
+.resources-page .resource-count{margin:8px 0 12px;color:#718083;font-size:12px}
+.resources-page .resource-group{margin:20px 0 24px}
+.resources-page .resource-group-heading{margin:0 0 8px;padding:0;border:0}
+.resources-page .resource-group-heading h3{margin:0;color:#263e42;font-size:18px}
+.resources-page .resource-grid{grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.resources-page .resource-grid .resource-card{display:grid;grid-template-columns:52px minmax(0,1fr);align-items:start;gap:0;padding:11px}
+.resources-page .resource-grid .resource-art{width:40px;height:40px;min-height:40px;margin:1px 10px 0 0;padding:3px;border-radius:8px;background:#eaf5f5}
+.resources-page .resource-grid .resource-art img{position:static;width:100%;height:100%;min-height:0;object-fit:contain}
+.resources-page .resource-grid .resource-art:before,.resources-page .resource-grid .resource-art:after{display:none}
+.resources-page .resource-grid .resource-art-icon{width:32px;height:32px;border:0;border-radius:0;background:transparent;box-shadow:none;font-size:22px}
+.resources-page .resource-grid .resource-card-body{min-width:0;padding:0}
+.resources-page .resource-grid .resource-card h3{margin:0 0 3px;color:#173b4a;font-size:14px}
+.resources-page .resource-grid .resource-description{color:#53676a;font-size:12px;line-height:1.45}
+.resources-page .resource-grid .resource-meta{gap:5px;margin-top:6px}
+.resources-page .resource-grid .price-badge{padding:0;background:none;color:#53676a;font-size:11px;font-weight:600}
+.resources-page .resource-grid .pricing-note{font-size:11px}
+.resources-page .resource-grid .resource-links{padding-top:5px}
+.resources-page .resources-footer{display:block;margin:28px 0;padding-top:14px;border-top:1px solid #dce5e7;color:#52666d;font-size:13px}
+.resources-page .resources-footer p{margin:0 0 14px}
+@media(max-width:640px){.resources-page .resources-main{padding-top:14px}.resources-page .section-heading h2{font-size:21px}.resources-page .featured-track{grid-auto-columns:minmax(220px,78vw);gap:12px}.resources-page .resource-filters{display:block}.resources-page .free-filter{margin-top:8px}.resources-page .resource-grid{grid-template-columns:1fr}.resources-page .library-title{align-items:flex-start;flex-direction:column;gap:9px}.resources-page .resource-search{width:100%}.resources-page .resource-search input{flex:1;max-width:none}.resources-page .resource-group{margin:17px 0 20px}}

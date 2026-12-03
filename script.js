@@ -52,8 +52,6 @@ function videoCounts(rows) {
 function countSummary(counts) {
  return `${counts.Verified} Verified Videos · ${counts.Unverified} Unverified Videos · ${counts.Missing} Missing Videos`;
 }
-const siteCounts=videoCounts(allVocabulary);
-if($('site-video-totals')) $('site-video-totals').textContent=`This website is a work in progress. ${countSummary(siteCounts)} across all lessons.`;
 const feedbackEmail=$('feedback-email');
 feedbackEmail?.addEventListener('click',event=>{
  event.preventDefault();
@@ -88,6 +86,14 @@ const level3LessonEmoji=['🏠','💻','🏥','🛒','🎭','🎓','💼','🤟'
 const lessonEmoji = ['👋','🔢','🌦️','📅','💬','🐾','🚌','👨‍👩‍👧‍👦','👕','🔄','🍽️','🏠','🧑‍🤝‍🧑','🎓'];
 const topicEmoji = {'Work Life':'💼','The Home':'🏠','Education':'🎓','People and Personalities':'👥','Hobbies and Activities':'🎨','Health and Fitness':'💪','Home Life':'🧺','Travel and Holidays':'✈️','Food and Drink':'🍽️','UK Cities':'🏙️','World Geography':'🌍'};
 let currentLevel=1, currentLesson=1, vocabulary=[], categories=[];
+function updateFooterVideoCounts() {
+ const all=$('site-video-totals'),lesson=$('lesson-video-totals');
+ if(all)all.textContent=`This website is a work in progress. Current status:\nAcross all lessons: ${countSummary(videoCounts(allVocabulary))}.`;
+ if(lesson){
+  const label=[2,4].includes(currentLevel)?`topic ${currentLesson}`:`Lesson ${currentLesson}`;
+  lesson.textContent=`Across ${label}: ${countSummary(videoCounts(vocabulary))}.`;
+ }
+}
 let studyMode='dictionary', playbackMode='flashcard';
 let practiceCategory='', practiceRows=null, practiceIndex=0, answerRevealed=false;
 let practiceQuestionStyle='choice', practiceChoiceResult=null;
@@ -147,6 +153,7 @@ reportSubmit.addEventListener('click',async()=>{
   } else {
    reportTarget.row.status='Unverified';
    reportTarget.row.problem_report=message;
+   updateFooterVideoCounts();
    const bottom=reportTarget.button.closest('.bottom');
    const statusLabel=bottom?.querySelector('span');
    if(statusLabel){statusLabel.textContent='Unverified';statusLabel.hidden=false;}
@@ -216,9 +223,6 @@ function chooseLevel(level) {
   const option=element('option','',[2,4].includes(level) ? `${prefix}${name}` : `${prefix}Lesson ${lessonNumber}: ${name}`);
   option.value=[2,4].includes(level) ? name : String(lessonNumber); $('lesson-nav').append(option);
  });
- const levelCounts=videoCounts(allVocabulary.filter(row=>Number(row.level)===level));
- const groupLabel=[2,4].includes(level)?'Topics':'Lessons';
- $('level-summary').textContent=`Level ${level} · Vocabulary Library · ${lessonsByLevel[level].length} ${groupLabel} · ${countSummary(levelCounts)}`;
  document.querySelector('label[for="lesson-nav"]').textContent=[2,4].includes(level) ? 'Choose topic' : 'Choose lesson';
  $('lesson-nav').setAttribute('aria-label',[2,4].includes(level) ? 'Choose topic' : 'Choose lesson');
  chooseLesson(level===1 ? 0 : [2,4].includes(level) ? lessonsByLevel[level][0] : 1);
@@ -226,6 +230,7 @@ function chooseLevel(level) {
 function chooseLesson(lesson) {
  currentLesson=lesson;
  vocabulary=allVocabulary.filter(r => Number(r.level)===currentLevel && groupKey(r)===lesson);
+ updateFooterVideoCounts();
  categories=[...new Set(vocabulary.map(r => r.category))];
  if(currentLevel===1 && currentLesson===0) {
   const lessonZeroOrder={'Vocabulary':0,'Right Handed':1,'Left Handed':2};
@@ -269,7 +274,6 @@ function setStudyMode(mode) {
  $('practice-controls').hidden=mode!=='practice';
  $('master-quiz-controls').hidden=mode!=='master-quiz';
  $('level-nav').closest('.level-picker').hidden=mode==='master-quiz';
- $('level-summary').hidden=mode==='master-quiz';
  $('lesson-nav').closest('.lesson-picker').hidden=mode==='master-quiz';
  $('intro').hidden=mode==='master-quiz';
  $('hide-details').closest('.check-control').hidden=mode==='master-quiz';
@@ -642,7 +646,7 @@ function ratePractice(row,value) {
  focusTarget?.focus({preventScroll:true});
 }
 $('level-nav').addEventListener('change',() => chooseLevel(Number($('level-nav').value)));
-$('lesson-nav').addEventListener('change',() => chooseLesson(currentLevel===2 ? $('lesson-nav').value : Number($('lesson-nav').value)));
+$('lesson-nav').addEventListener('change',() => chooseLesson([2,4].includes(currentLevel) ? $('lesson-nav').value : Number($('lesson-nav').value)));
 $('search').addEventListener('input',() => {practiceCategory='';resetPractice();render();});
 $('study-dictionary').addEventListener('click',() => setStudyMode('dictionary'));
 $('study-practice').addEventListener('click',() => setStudyMode('practice'));
