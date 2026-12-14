@@ -363,12 +363,12 @@
     },
     {
       "id": "fingerspelling-quiz",
-      "name": "British Sign Fingerspelling Quiz",
+      "name": "Fingerspelling Quiz",
       "category": "practice",
       "description": "Read words fingerspelled in BSL and type what you see. Try Classic, Streak or Time Attack.",
       "bestFor": "Practise receptive fingerspelling.",
-      "image": "https://www.british-sign.co.uk/favicon-192x192.png?v=2",
-      "imageAlt": "British Sign logo made from signing hands",
+      "image": "images/resources/fingerspelling-quiz-thumbnail.png",
+      "imageAlt": "BSL fingerspelling letter A being signed.",
       "links": [
         {
           "label": "Play the quiz",
@@ -392,49 +392,11 @@
       "featuredDescription": "Challenge your receptive skills.",
       "sortOrder": 3,
       "lastVerified": "2026-12-03",
-      "imageSource": "https://www.british-sign.co.uk/favicon-192x192.png?v=2",
+      "imageSource": "https://www.british-sign.co.uk/images/alphabet/v6/a.png",
       "imageFit": "contain",
       "featuredImage": "https://www.british-sign.co.uk/images/og/fingerspell-quiz.png",
       "featuredImageAlt": "Fingerspelling quiz promotion showing two hands forming a heart shape",
       "featuredImageSource": "https://www.british-sign.co.uk/images/og/fingerspell-quiz.png",
-      "featuredImageFit": "contain"
-    },
-    {
-      "id": "fingerspelling-player",
-      "name": "British Sign Fingerspelling Player",
-      "category": "practice",
-      "description": "Enter a name or word and watch it fingerspelled using BSL handshapes.",
-      "bestFor": "Watch unfamiliar words being fingerspelled.",
-      "image": "https://www.british-sign.co.uk/favicon-192x192.png?v=2",
-      "imageAlt": "British Sign logo made from signing hands",
-      "links": [
-        {
-          "label": "Open the player",
-          "platform": "game",
-          "url": "https://www.british-sign.co.uk/fingerspell/"
-        }
-      ],
-      "pricing": "free",
-      "pricingNote": "",
-      "levels": [],
-      "tags": [
-        "fingerspelling",
-        "player",
-        "practice"
-      ],
-      "deafLed": "unknown",
-      "deafTaught": "unknown",
-      "featured": false,
-      "featuredOrder": 0,
-      "featuredLabel": "",
-      "featuredDescription": "",
-      "sortOrder": 1,
-      "lastVerified": "2026-12-03",
-      "imageSource": "https://www.british-sign.co.uk/favicon-192x192.png?v=2",
-      "imageFit": "contain",
-      "featuredImage": "",
-      "featuredImageAlt": "",
-      "featuredImageSource": "",
       "featuredImageFit": "contain"
     },
     {
@@ -702,45 +664,6 @@
       "sortOrder": 1,
       "lastVerified": "2026-12-03",
       "imageSource": "",
-      "imageFit": "contain",
-      "featuredImage": "",
-      "featuredImageAlt": "",
-      "featuredImageSource": "",
-      "featuredImageFit": "contain"
-    },
-    {
-      "id": "british-sign-games",
-      "name": "British Sign Free Resources",
-      "category": "practice",
-      "description": "Free interactive BSL tools, games and printable learning resources, including sign quizzes, fingerspelling games and daily practice.",
-      "bestFor": "Find varied, bite-sized ways to practise.",
-      "image": "https://www.british-sign.co.uk/favicon-192x192.png?v=2",
-      "imageAlt": "British Sign logo made from signing hands",
-      "links": [
-        {
-          "label": "Explore free resources",
-          "platform": "game",
-          "url": "https://www.british-sign.co.uk/free-resources"
-        }
-      ],
-      "pricing": "free",
-      "pricingNote": "The listed tools and printables are free to use.",
-      "levels": [],
-      "tags": [
-        "games",
-        "practice",
-        "free resources",
-        "fingerspelling"
-      ],
-      "deafLed": "unknown",
-      "deafTaught": "unknown",
-      "featured": false,
-      "featuredOrder": 0,
-      "featuredLabel": "",
-      "featuredDescription": "",
-      "sortOrder": 3,
-      "lastVerified": "2026-12-03",
-      "imageSource": "https://www.british-sign.co.uk/favicon-192x192.png?v=2",
       "imageFit": "contain",
       "featuredImage": "",
       "featuredImageAlt": "",

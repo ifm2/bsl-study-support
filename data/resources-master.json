@@ -387,12 +387,12 @@
     },
     {
       "id": "fingerspelling-quiz",
-      "name": "British Sign Fingerspelling Quiz",
+      "name": "Fingerspelling Quiz",
       "category": "practice",
       "description": "Read words fingerspelled in BSL and type what you see. Try Classic, Streak or Time Attack.",
       "bestFor": "Practise receptive fingerspelling.",
-      "image": "https://www.british-sign.co.uk/favicon-192x192.png?v=2",
-      "imageAlt": "British Sign logo made from signing hands",
+      "image": "images/resources/fingerspelling-quiz-thumbnail.png",
+      "imageAlt": "BSL fingerspelling letter A being signed.",
       "links": [
         {
           "label": "Play the quiz",
@@ -418,13 +418,13 @@
       "lastVerified": "2026-12-03",
       "editorialNotes": "",
       "status": "published",
-      "imageSource": "https://www.british-sign.co.uk/favicon-192x192.png?v=2",
+      "imageSource": "https://www.british-sign.co.uk/images/alphabet/v6/a.png",
       "imageFit": "contain",
       "featuredImage": "https://www.british-sign.co.uk/images/og/fingerspell-quiz.png",
       "featuredImageAlt": "Fingerspelling quiz promotion showing two hands forming a heart shape",
       "featuredImageSource": "https://www.british-sign.co.uk/images/og/fingerspell-quiz.png",
       "featuredImageFit": "contain",
-      "imageReview": false
+      "imageReview": true
     },
     {
       "id": "fingerspelling-player",
@@ -458,7 +458,7 @@
       "sortOrder": 1,
       "lastVerified": "2026-12-03",
       "editorialNotes": "",
-      "status": "published",
+      "status": "hidden",
       "imageSource": "https://www.british-sign.co.uk/favicon-192x192.png?v=2",
       "imageFit": "contain",
       "featuredImage": "",
@@ -1088,7 +1088,7 @@
       "sortOrder": 3,
       "lastVerified": "2026-12-03",
       "editorialNotes": "Official free-resources page verified; linked tool availability can change.",
-      "status": "published",
+      "status": "hidden",
       "imageSource": "https://www.british-sign.co.uk/favicon-192x192.png?v=2",
       "imageFit": "contain",
       "featuredImage": "",
