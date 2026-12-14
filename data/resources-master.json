@@ -729,7 +729,7 @@
       "name": "LumoTV (formerly BSL Zone)",
       "category": "watch",
       "description": "A Deaf-led broadcaster for entertainment and programmes that celebrate Deaf and sign language communities, formerly BSL Zone.",
-      "bestFor": "Immerse yourself in signed entertainment.",
+      "bestFor": "Watch on LumoTV or YouTube.",
       "image": "https://lumotv.co.uk/application/themes/lumotv/assets/images/icons/apple-touch-icon.png",
       "imageAlt": "LumoTV logo",
       "links": [
@@ -737,6 +737,11 @@
           "label": "Watch on LumoTV",
           "platform": "website",
           "url": "https://lumotv.co.uk/"
+        },
+        {
+          "label": "Watch on YouTube",
+          "platform": "youtube",
+          "url": "https://www.youtube.com/@WatchLumoTV"
         }
       ],
       "pricing": "unknown",
@@ -753,7 +758,7 @@
       "featuredOrder": 4,
       "featuredLabel": "Watch",
       "featuredDescription": "Immerse yourself in natural BSL.",
-      "sortOrder": 4,
+      "sortOrder": 1,
       "lastVerified": "2026-12-03",
       "editorialNotes": "Official LumoTV site confirms the BSL Zone rebrand. Review its current catalogue and watch availability periodically.",
       "status": "published",
@@ -1091,6 +1096,216 @@
       "featuredImageSource": "",
       "featuredImageFit": "contain",
       "imageReview": false
+    },
+    {
+      "id": "cbeebies-signed-group",
+      "name": "CBeebies Signed Group",
+      "category": "watch",
+      "description": "A dedicated collection for children featuring signed shows like Hey Duggee, Supertato, and JoJo & Gran Gran.",
+      "bestFor": "Find signed programmes for younger children.",
+      "image": "",
+      "imageAlt": "",
+      "links": [
+        {
+          "label": "Watch on BBC iPlayer",
+          "platform": "website",
+          "url": "https://www.bbc.co.uk/iplayer/group/p09fswyh"
+        }
+      ],
+      "pricing": "unknown",
+      "pricingNote": "",
+      "levels": [],
+      "tags": [
+        "BBC",
+        "children",
+        "signed programmes"
+      ],
+      "deafLed": "unknown",
+      "deafTaught": "unknown",
+      "featured": false,
+      "featuredOrder": 0,
+      "featuredLabel": "",
+      "featuredDescription": "",
+      "sortOrder": 2,
+      "lastVerified": "",
+      "editorialNotes": "",
+      "status": "published",
+      "imageSource": "",
+      "imageFit": "contain",
+      "featuredImage": "",
+      "featuredImageAlt": "",
+      "featuredImageSource": "",
+      "featuredImageFit": "contain",
+      "imageReview": true
+    },
+    {
+      "id": "cbbc-signed-group",
+      "name": "CBBC Signed Group",
+      "category": "watch",
+      "description": "A hub for older children’s signed shows, including Malory Towers and Jamie Johnson.",
+      "bestFor": "Find signed programmes for older children.",
+      "image": "",
+      "imageAlt": "",
+      "links": [
+        {
+          "label": "Watch on BBC iPlayer",
+          "platform": "website",
+          "url": "https://www.bbc.co.uk/iplayer/group/p09fsyd0"
+        }
+      ],
+      "pricing": "unknown",
+      "pricingNote": "",
+      "levels": [],
+      "tags": [
+        "BBC",
+        "children",
+        "signed programmes"
+      ],
+      "deafLed": "unknown",
+      "deafTaught": "unknown",
+      "featured": false,
+      "featuredOrder": 0,
+      "featuredLabel": "",
+      "featuredDescription": "",
+      "sortOrder": 3,
+      "lastVerified": "",
+      "editorialNotes": "",
+      "status": "published",
+      "imageSource": "",
+      "imageFit": "contain",
+      "featuredImage": "",
+      "featuredImageAlt": "",
+      "featuredImageSource": "",
+      "featuredImageFit": "contain",
+      "imageReview": true
+    },
+    {
+      "id": "bbc-iplayer-signed",
+      "name": "BBC iPlayer Signed",
+      "category": "watch",
+      "description": "Browse the Signed category for signed programmes. On the website, find Categories from the homepage; in the mobile app, use Explore; on TV, use the left-hand menu.",
+      "bestFor": "Find the BBC iPlayer signed-programme collection.",
+      "image": "",
+      "imageAlt": "",
+      "links": [
+        {
+          "label": "Browse the Signed category",
+          "platform": "website",
+          "url": "https://www.bbc.co.uk/iplayer/categories/signed/all?sort=atoz"
+        },
+        {
+          "label": "BBC sign-language accessibility information",
+          "platform": "website",
+          "url": "https://www.bbc.co.uk/iplayer/help/questions/accessibility/sign-language"
+        }
+      ],
+      "pricing": "unknown",
+      "pricingNote": "",
+      "levels": [],
+      "tags": [
+        "BBC",
+        "television",
+        "signed programmes"
+      ],
+      "deafLed": "unknown",
+      "deafTaught": "unknown",
+      "featured": false,
+      "featuredOrder": 0,
+      "featuredLabel": "",
+      "featuredDescription": "",
+      "sortOrder": 4,
+      "lastVerified": "",
+      "editorialNotes": "",
+      "status": "published",
+      "imageSource": "",
+      "imageFit": "contain",
+      "featuredImage": "",
+      "featuredImageAlt": "",
+      "featuredImageSource": "",
+      "featuredImageFit": "contain",
+      "imageReview": true
+    },
+    {
+      "id": "channel-4-signed",
+      "name": "Channel 4 Signed",
+      "category": "watch",
+      "description": "Browse the Signed collection, organised into subcategories such as documentaries and comedies.",
+      "bestFor": "Explore signed shows by type.",
+      "image": "",
+      "imageAlt": "",
+      "links": [
+        {
+          "label": "Browse the Signed collection",
+          "platform": "website",
+          "url": "https://www.channel4.com/collection/signed"
+        }
+      ],
+      "pricing": "unknown",
+      "pricingNote": "",
+      "levels": [],
+      "tags": [
+        "Channel 4",
+        "television",
+        "signed programmes"
+      ],
+      "deafLed": "unknown",
+      "deafTaught": "unknown",
+      "featured": false,
+      "featuredOrder": 0,
+      "featuredLabel": "",
+      "featuredDescription": "",
+      "sortOrder": 5,
+      "lastVerified": "",
+      "editorialNotes": "",
+      "status": "published",
+      "imageSource": "",
+      "imageFit": "contain",
+      "featuredImage": "",
+      "featuredImageAlt": "",
+      "featuredImageSource": "",
+      "featuredImageFit": "contain",
+      "imageReview": true
+    },
+    {
+      "id": "itvx-signed",
+      "name": "ITVX Signed",
+      "category": "watch",
+      "description": "Browse BSL-signed programmes in ITVX’s Signed category.",
+      "bestFor": "Find signed programmes on ITVX.",
+      "image": "",
+      "imageAlt": "",
+      "links": [
+        {
+          "label": "Browse the Signed category",
+          "platform": "website",
+          "url": "https://www.itv.com/watch/categories/signed-bsl/all"
+        }
+      ],
+      "pricing": "unknown",
+      "pricingNote": "",
+      "levels": [],
+      "tags": [
+        "ITVX",
+        "television",
+        "BSL"
+      ],
+      "deafLed": "unknown",
+      "deafTaught": "unknown",
+      "featured": false,
+      "featuredOrder": 0,
+      "featuredLabel": "",
+      "featuredDescription": "",
+      "sortOrder": 6,
+      "lastVerified": "",
+      "editorialNotes": "",
+      "status": "published",
+      "imageSource": "",
+      "imageFit": "contain",
+      "featuredImage": "",
+      "featuredImageAlt": "",
+      "featuredImageSource": "",
+      "featuredImageFit": "contain",
+      "imageReview": true
     }
   ],
   "featuredOrder": [
