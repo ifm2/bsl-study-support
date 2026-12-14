@@ -941,6 +941,198 @@
       "featuredImageAlt": "",
       "featuredImageSource": "",
       "featuredImageFit": "contain"
+    },
+    {
+      "id": "bsl-wordle",
+      "name": "BSL Wordle",
+      "description": "Can you work out the five-letter word in six tries? A new word every day.",
+      "bestFor": "Practise BSL vocabulary with a daily word puzzle.",
+      "image": "images/resources/bsl-wordle-thumbnail.png",
+      "imageAlt": "BSL Wordle grid showing BSL signs in coloured tiles.",
+      "imageSource": "https://www.british-sign.co.uk/images/og/daily-bsl-word-guess.png",
+      "links": [
+        {
+          "label": "Play today's BSL Wordle",
+          "platform": "game",
+          "url": "https://www.british-sign.co.uk/daily-bsl-word-guess"
+        },
+        {
+          "label": "Open the archive",
+          "platform": "game",
+          "url": "https://www.british-sign.co.uk/daily-bsl-word-guess/archive"
+        }
+      ],
+      "tags": [
+        "wordle",
+        "daily puzzle",
+        "vocabulary"
+      ],
+      "category": "practice",
+      "pricing": "free",
+      "pricingNote": "",
+      "levels": [],
+      "deafLed": "unknown",
+      "deafTaught": "unknown",
+      "featured": false,
+      "featuredOrder": 0,
+      "featuredLabel": "",
+      "featuredDescription": "",
+      "sortOrder": 4,
+      "lastVerified": "2026-12-14",
+      "imageFit": "cover",
+      "featuredImage": "",
+      "featuredImageAlt": "",
+      "featuredImageSource": "",
+      "featuredImageFit": "contain"
+    },
+    {
+      "id": "fingerspelling-invaders",
+      "name": "Fingerspelling Invaders",
+      "description": "Handshapes fall from the top. Read each one and press the matching letter to blast it before it reaches the base.",
+      "bestFor": "Practise recognising fingerspelling quickly.",
+      "image": "images/resources/fingerspelling-invaders-thumbnail.png",
+      "imageAlt": "Falling BSL handshapes in a space-invaders-style game.",
+      "imageSource": "https://www.british-sign.co.uk/images/og/fingerspelling-invaders.png",
+      "links": [
+        {
+          "label": "Play Fingerspelling Invaders",
+          "platform": "game",
+          "url": "https://www.british-sign.co.uk/fingerspelling-invaders"
+        }
+      ],
+      "tags": [
+        "fingerspelling",
+        "arcade game"
+      ],
+      "category": "practice",
+      "pricing": "free",
+      "pricingNote": "",
+      "levels": [],
+      "deafLed": "unknown",
+      "deafTaught": "unknown",
+      "featured": false,
+      "featuredOrder": 0,
+      "featuredLabel": "",
+      "featuredDescription": "",
+      "sortOrder": 5,
+      "lastVerified": "2026-12-14",
+      "imageFit": "cover",
+      "featuredImage": "",
+      "featuredImageAlt": "",
+      "featuredImageSource": "",
+      "featuredImageFit": "contain"
+    },
+    {
+      "id": "bsl-pairs",
+      "name": "Pairs",
+      "description": "Match each BSL sign illustration to its English word. Twelve cards, six pairs.",
+      "bestFor": "Practise matching signs and meanings.",
+      "image": "images/resources/pairs-thumbnail.png",
+      "imageAlt": "A BSL sign memory game with face-down cards and matching pairs.",
+      "imageSource": "https://www.british-sign.co.uk/images/og/sign-memory.png",
+      "links": [
+        {
+          "label": "Play Pairs",
+          "platform": "game",
+          "url": "https://www.british-sign.co.uk/sign-memory"
+        }
+      ],
+      "tags": [
+        "memory game",
+        "sign recognition"
+      ],
+      "category": "practice",
+      "pricing": "free",
+      "pricingNote": "",
+      "levels": [],
+      "deafLed": "unknown",
+      "deafTaught": "unknown",
+      "featured": false,
+      "featuredOrder": 0,
+      "featuredLabel": "",
+      "featuredDescription": "",
+      "sortOrder": 6,
+      "lastVerified": "2026-12-14",
+      "imageFit": "cover",
+      "featuredImage": "",
+      "featuredImageAlt": "",
+      "featuredImageSource": "",
+      "featuredImageFit": "contain"
+    },
+    {
+      "id": "fingerspelling-maze",
+      "name": "Fingerspelling Maze",
+      "description": "Race through the maze and collect the fingerspelling hands in the right order to spell each word before the chaser catches you.",
+      "bestFor": "Practise spelling words with BSL fingerspelling.",
+      "image": "images/resources/fingerspelling-maze-thumbnail.png",
+      "imageAlt": "A blue maze game with fingerspelling hands and a chaser.",
+      "imageSource": "https://www.british-sign.co.uk/images/og/fingerspell-maze.png",
+      "links": [
+        {
+          "label": "Play Fingerspelling Maze",
+          "platform": "game",
+          "url": "https://www.british-sign.co.uk/fingerspell-maze"
+        }
+      ],
+      "tags": [
+        "fingerspelling",
+        "maze game"
+      ],
+      "category": "practice",
+      "pricing": "free",
+      "pricingNote": "",
+      "levels": [],
+      "deafLed": "unknown",
+      "deafTaught": "unknown",
+      "featured": false,
+      "featuredOrder": 0,
+      "featuredLabel": "",
+      "featuredDescription": "",
+      "sortOrder": 7,
+      "lastVerified": "2026-12-14",
+      "imageFit": "cover",
+      "featuredImage": "",
+      "featuredImageAlt": "",
+      "featuredImageSource": "",
+      "featuredImageFit": "contain"
+    },
+    {
+      "id": "wordwheel",
+      "name": "WordWheel",
+      "description": "Build real words from today’s seven BSL letters. The central letter must appear in every word. A new puzzle every day; no archive is available.",
+      "bestFor": "Practise vocabulary with a daily word puzzle.",
+      "image": "images/resources/wordwheel-thumbnail.png",
+      "imageAlt": "A WordWheel puzzle arranged in a honeycomb of seven BSL letters.",
+      "imageSource": "https://www.british-sign.co.uk/images/og/signspell.png",
+      "links": [
+        {
+          "label": "Play WordWheel",
+          "platform": "game",
+          "url": "https://www.british-sign.co.uk/signspell"
+        }
+      ],
+      "tags": [
+        "word puzzle",
+        "daily puzzle",
+        "vocabulary"
+      ],
+      "category": "practice",
+      "pricing": "free",
+      "pricingNote": "",
+      "levels": [],
+      "deafLed": "unknown",
+      "deafTaught": "unknown",
+      "featured": false,
+      "featuredOrder": 0,
+      "featuredLabel": "",
+      "featuredDescription": "",
+      "sortOrder": 8,
+      "lastVerified": "2026-12-14",
+      "imageFit": "cover",
+      "featuredImage": "",
+      "featuredImageAlt": "",
+      "featuredImageSource": "",
+      "featuredImageFit": "contain"
     }
   ],
   "featuredOrder": [
