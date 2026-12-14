@@ -83,8 +83,9 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
 :root{--brand-primary:#064c59;--brand-accent:#20e0dc;--brand-pale:#eaf5f5;--page-background:#f8fafc;--primary-text:#1e293b;--subtle-border:#dce5e7}
 .site-header{padding:12px 0 0;background:#fff;color:var(--primary-text);border-bottom:1px solid var(--subtle-border)}
 .site-header-inner{display:flex;flex-direction:column;gap:12px}
-.brand-lockup{display:flex;width:min(430px,100%);max-width:100%;align-items:center;color:var(--brand-primary);text-decoration:none}
-.brand-lockup img{display:block;width:100%;height:auto}
+.brand-lockup{display:flex;width:min(430px,100%);max-width:100%;align-items:center;gap:12px;color:var(--brand-primary);text-decoration:none}
+.brand-lockup .brand-icon{display:block;flex:none;width:68px;height:68px;object-fit:contain}
+.brand-name{color:#123f4d;font-size:clamp(21px,3vw,29px);font-weight:650;letter-spacing:-.6px}
 .primary-nav{display:flex;width:100%;gap:10px;padding-bottom:12px}
 .primary-nav-link{display:flex;flex:1;min-width:0;min-height:48px;align-items:center;justify-content:center;gap:9px;padding:9px 12px;border:1px solid var(--subtle-border);border-radius:10px;background:#fbfcfc;color:var(--brand-primary);font-size:15px;font-weight:650;text-align:center;text-decoration:none;transition:background-color .15s ease,border-color .15s ease,color .15s ease}
 .primary-nav-link:hover{background:var(--brand-pale);border-color:#a8c7ca}
@@ -101,5 +102,5 @@ button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{ou
 .lesson-video-totals{color:#314f57}
 .copyright-notice{margin:12px 0 0;font-size:12px}
 .site-credits{margin-top:10px;font-size:12px}
-@media(max-width:640px){.site-header{padding-top:10px}.site-header-inner{gap:10px}.brand-lockup img{width:min(365px,100%)}.primary-nav{gap:8px;padding-bottom:10px}.primary-nav-link{min-height:46px;gap:6px;padding:8px 5px;font-size:13px}.primary-nav-icon{width:18px;height:18px}.level-picker{margin:14px 0 10px;padding-top:11px}.site-footer{margin-top:32px}}
+@media(max-width:640px){.site-header{padding-top:10px}.site-header-inner{gap:10px}.brand-lockup .brand-icon{width:58px;height:58px}.brand-name{font-size:clamp(21px,5.5vw,25px)}.primary-nav{gap:8px;padding-bottom:10px}.primary-nav-link{min-height:46px;gap:6px;padding:8px 5px;font-size:13px}.primary-nav-icon{width:18px;height:18px}.level-picker{margin:14px 0 10px;padding-top:11px}.site-footer{margin-top:32px}}
 @media(prefers-reduced-motion:reduce){.primary-nav-link{transition:none}}
