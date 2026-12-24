@@ -136,6 +136,7 @@ for(const name of categoryThemes){const slug=name.toLowerCase().replace(/[^a-z0-
    assert.equal(await gamePage.locator('#history-tag-setting').inputValue(),'hidden','tags return to hidden at the start of a game');
    const controlsAreAboveImage=await gamePage.locator('.timeline-candidate').evaluate(node=>!!(node.querySelector('.timeline-move-controls').compareDocumentPosition(node.querySelector('.history-image'))&Node.DOCUMENT_POSITION_FOLLOWING));
    assert.equal(controlsAreAboveImage,true,'movement buttons appear above the illustration');
+   assert.match(await gamePage.locator('.timeline-move-controls').textContent(),/Move earlier.*Move later/,'movement controls use earlier and later wording');
    assert.equal(await gamePage.locator('#confirm-placement').isEnabled(),true,'confirmation is attached to the candidate card');
    await gamePage.check('#show-position-details');
    assert.match(await gamePage.locator('.candidate-position').textContent(),/^Candidate position 1 of 2: Place before /);
@@ -157,6 +158,7 @@ for(const name of categoryThemes){const slug=name.toLowerCase().replace(/[^a-z0-
     await gamePage.click('#confirm-placement');
     assert.equal(await gamePage.locator('#game-content .timeline-candidate').count(),0,'the placed card replaces the candidate instead of staying alongside its reveal');
     assert.equal(await gamePage.locator('#game-content').evaluate((node,title)=>node.textContent.split(title).length-1,title),1,'the current Daily card appears only once after confirmation');
+    if(correct){assert.equal(await gamePage.locator('#game-content .history-image').count(),0,'correct placements do not show the card image again separately');assert.equal(await gamePage.locator('.timeline-item-correct').count(),1,'the correctly placed event has a highlighted card');assert.equal(await gamePage.locator('.placement-correct-mark').textContent(),'✓','the correct card has a visible tick');assert.equal(await gamePage.locator('.timeline-completion-pair #next-card').textContent(),'Next Card','Next Card sits beside the confirmed card');assert.equal(await gamePage.locator('#game-content').evaluate(()=>document.activeElement.id),'next-card','keyboard focus moves to Next Card');for(const width of [320,390,768,1280]){await gamePage.setViewportSize({width,height:844});assert.equal(await gamePage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,`Correct placement overflow at ${width}px`)}await gamePage.setViewportSize({width:390,height:844})}else{assert.equal(await gamePage.locator('#game-content .history-image').count(),1,'incorrect placements still reveal their card illustration')}
     await gamePage.click('#next-card');
    }
    assert.equal(new Set(challengeOrder).size,challengeOrder.length,'the daily deck does not repeat a card title');
