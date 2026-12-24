@@ -22,6 +22,7 @@ for(const name of categoryThemes){const slug=name.toLowerCase().replace(/[^a-z0-
   await page.waitForFunction(()=>document.querySelector('#review-count')?.textContent.includes('92 cards in the provisional beta set; 92 available for gameplay'));
   assert.match(await page.locator('#history-readiness').textContent(),/92 cards available in this beta/);
   assert.match(await page.locator('#review-count').textContent(),/92 cards in the provisional beta set; 92 available for gameplay/);
+  assert.equal(await page.evaluate(()=>window.BSLHistoryData.loadCSV(window.BSL_HISTORY_CSV).cards.filter(card=>/Paddy Ladd/i.test(card.title)).length),1,'the source data contains one Paddy Ladd card');
   const generatedArtwork=await page.evaluate(()=>window.BSLHistoryData.loadCSV(window.BSL_HISTORY_CSV).cards.map(card=>window.BSLHistoryIllustrations.render(card)));
   assert.equal(generatedArtwork.length,92,'all provisional cards receive generated artwork');
   assert.ok(generatedArtwork.every(art=>art.svg.includes('<svg')&&art.label.startsWith('Temporary illustration of ')),'every card receives an accessible local SVG illustration');
@@ -86,6 +87,11 @@ for(const name of categoryThemes){const slug=name.toLowerCase().replace(/[^a-z0-
   assert.equal(await gamePage.locator('#game-content .card-date').count(),0,'answer year stays hidden before submission');
   assert.equal(await gamePage.evaluate(()=>window.BSLHistoryConfig.usePlaceholderImages),true);
   await gamePage.click('#start-game');
+  assert.equal(await gamePage.locator('#history-tag-setting').inputValue(),'hidden','tags default to hidden');
+  assert.equal(await gamePage.locator('.history-card .history-tags').isVisible(),false,'card tags start hidden');
+  await gamePage.selectOption('#history-tag-setting','shown');
+  assert.equal(await gamePage.locator('.history-card .history-tags').isVisible(),true,'tags can be shown from the game settings');
+  await gamePage.selectOption('#history-tag-setting','hidden');
   for(let i=0;i<5;i++){
    const title=await gamePage.locator('#game-content .history-card h3').textContent();
    const year=await gamePage.evaluate(title=>window.BSLHistoryData.loadCSV(window.BSL_HISTORY_CSV).cards.find(card=>card.title===title).year,title);
@@ -125,8 +131,17 @@ for(const name of categoryThemes){const slug=name.toLowerCase().replace(/[^a-z0-
    await gamePage.click('#start-game');
    assert.equal(await gamePage.locator('#game-content .timeline-item').count(),1,'anchor is additional to five challenge cards');
    assert.equal(await gamePage.locator('#game-content .timeline-candidate').count(),1,'candidate card is embedded in the timeline');
-   assert.match(await gamePage.locator('.candidate-position').textContent(),/^Candidate position 1 of 2: Place before /);
+   assert.equal(await gamePage.locator('#show-position-details').isChecked(),false,'candidate position details default to off');
+   assert.equal(await gamePage.locator('.candidate-position').count(),0,'position text is absent by default');
+   assert.equal(await gamePage.locator('#history-tag-setting').inputValue(),'hidden','tags return to hidden at the start of a game');
+   const controlsAreAboveImage=await gamePage.locator('.timeline-candidate').evaluate(node=>!!(node.querySelector('.timeline-move-controls').compareDocumentPosition(node.querySelector('.history-image'))&Node.DOCUMENT_POSITION_FOLLOWING));
+   assert.equal(controlsAreAboveImage,true,'movement buttons appear above the illustration');
    assert.equal(await gamePage.locator('#confirm-placement').isEnabled(),true,'confirmation is attached to the candidate card');
+   await gamePage.check('#show-position-details');
+   assert.match(await gamePage.locator('.candidate-position').textContent(),/^Candidate position 1 of 2: Place before /);
+   await gamePage.uncheck('#show-position-details');
+   assert.equal(await gamePage.locator('.candidate-position').count(),0,'turning details off removes the position text');
+   await gamePage.check('#show-position-details');
    for(const width of [320,390,768,1280]){await gamePage.setViewportSize({width,height:844});assert.equal(await gamePage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,`Daily timeline overflow at ${width}px`)}
    await gamePage.setViewportSize({width:390,height:844});
    const challengeOrder=[];
@@ -140,8 +155,11 @@ for(const name of categoryThemes){const slug=name.toLowerCase().replace(/[^a-z0-
     for(let step=0;step<chosen;step++)await gamePage.locator('[data-move-candidate="1"]').click();
     assert.match(await gamePage.locator('.candidate-position').textContent(),new RegExp(`Candidate position ${chosen+1} of ${existing.length+1}`));
     await gamePage.click('#confirm-placement');
+    assert.equal(await gamePage.locator('#game-content .timeline-candidate').count(),0,'the placed card replaces the candidate instead of staying alongside its reveal');
+    assert.equal(await gamePage.locator('#game-content').evaluate((node,title)=>node.textContent.split(title).length-1,title),1,'the current Daily card appears only once after confirmation');
     await gamePage.click('#next-card');
    }
+   assert.equal(new Set(challengeOrder).size,challengeOrder.length,'the daily deck does not repeat a card title');
    assert.equal(await gamePage.locator('#results-content .timeline-item').count(),6);
    return challengeOrder;
   }
