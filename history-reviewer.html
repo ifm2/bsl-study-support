@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+ <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+ <meta name="robots" content="noindex,nofollow">
+ <meta name="description" content="Local review workspace for British Deaf history cards.">
+ <title>History Card Review · BSL Study Support</title>
+ <link rel="icon" href="assets/brand/bsl-logo-204.png" type="image/png" sizes="204x204">
+ <link rel="stylesheet" href="style.css"><link rel="stylesheet" href="history-reviewer.css">
+</head>
+<body class="history-reviewer-page">
+ <header class="site-header"><div class="wrap site-header-inner"><a class="brand-lockup" href="history.html" aria-label="BSL Study Support home"><img class="brand-icon" src="assets/brand/bsl-logo-204.png" alt=""><span class="brand-name">BSL Study Support</span></a><nav class="primary-nav" aria-label="Review navigation"><a class="primary-nav-link" href="history.html">History section</a></nav></div></header>
+ <main class="wrap reviewer-main">
+  <section class="reviewer-intro"><p class="history-eyebrow">Local editorial tool</p><h1>History card review</h1><p>Inspect one card at a time, check its source and image details, and record content and image-rights decisions separately. Changes stay in this browser until you save the reviewed CSV.</p></section>
+  <section class="reviewer-toolbar" aria-label="Card data controls">
+   <label class="file-picker">Load a CSV version<input id="csv-file" type="file" accept=".csv,text/csv"></label>
+   <button id="save-csv" type="button" class="primary-action" disabled>Save reviewed CSV</button>
+   <span id="save-state" class="save-state" role="status" aria-live="polite">Loading the supplied card set…</span>
+  </section>
+  <p class="reviewer-rights-note"><strong>Image preview:</strong> only the selected card’s remote image is loaded. Previewing an image does not grant permission to reuse it. Record the actual licence and source before approving its rights.</p>
+  <section class="reviewer-overview" aria-label="Review progress"><p id="card-count"></p><p id="review-counts"></p></section>
+  <div class="reviewer-workspace">
+   <aside class="reviewer-sidebar" aria-label="Card list">
+    <label class="reviewer-search">Find a card<input id="card-search" type="search" placeholder="Title, year, ID or category" autocomplete="off"></label>
+    <label class="reviewer-filter">Show cards<select id="card-filter"><option value="all">All cards</option><option value="content-pending">Content awaiting review</option><option value="content-approved">Content approved</option><option value="rights-pending">Image rights unverified</option><option value="rights-approved">Image rights approved</option><option value="disabled">Disabled cards</option></select></label>
+    <ol id="card-list" class="reviewer-card-list" aria-label="History cards"></ol>
+   </aside>
+   <section class="reviewer-detail" aria-label="Selected history card">
+    <div id="no-card" class="reviewer-empty" hidden>Select a card from the list to inspect it.</div>
+    <div id="card-detail" hidden>
+     <div class="detail-heading"><div><p id="detail-id" class="history-eyebrow"></p><h2 id="detail-title" tabindex="-1"></h2></div><div class="status-badges"><span id="content-status" class="review-status"></span><span id="rights-status" class="review-status"></span></div></div>
+     <div class="detail-grid">
+      <section class="detail-panel" aria-labelledby="image-heading"><h3 id="image-heading">Image preview</h3><figure class="reviewer-image"><img id="card-image" alt="" hidden><div id="image-placeholder" class="image-placeholder">No image supplied</div><figcaption id="image-caption"></figcaption></figure><p id="image-alt-preview" class="image-alt-preview"></p></section>
+      <section class="detail-panel card-copy-panel" aria-labelledby="copy-heading"><h3 id="copy-heading">Card text</h3><dl id="card-copy" class="card-copy"></dl></section>
+     </div>
+     <details class="metadata-details"><summary>Edit or review all spreadsheet fields</summary><p>Column names are preserved. Stable IDs and review statuses are read-only here; approval actions below update the status fields.</p><div id="field-editor" class="field-editor"></div></details>
+     <section class="approval-panel" aria-labelledby="content-review-heading"><h3 id="content-review-heading">Content review</h3><p>Check the event and date against the cited source. No historical facts or citations are added automatically.</p><label class="review-confirmation"><input id="confirm-content" type="checkbox"> I checked this event and date against the cited source.</label><button id="approve-content" type="button" class="primary-action">Approve content</button><p id="content-action-help" class="action-help"></p></section>
+     <section class="approval-panel image-approval-panel" aria-labelledby="image-review-heading"><h3 id="image-review-heading">Image rights review</h3><p>Verify the reuse permission from a reliable source. Also check that the image and its alternative text do not reveal an answer during play.</p><label class="review-confirmation"><input id="confirm-image-rights" type="checkbox"> I verified reuse permission and checked the image for answer leakage.</label><button id="approve-image-rights" type="button" class="primary-action">Approve image rights</button><p id="image-action-help" class="action-help"></p></section>
+    </div>
+   </section>
+  </div>
+ </main>
+ <script src="data/history-cards.js"></script><script src="history-data.js"></script><script src="history-reviewer.js"></script>
+</body>
+</html>

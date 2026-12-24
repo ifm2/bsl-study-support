@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+ <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+ <meta name="description" content="Explore British Deaf history through interactive learning challenges.">
+ <title>History · BSL Study Support</title>
+ <link rel="icon" href="assets/brand/bsl-logo-204.png" type="image/png" sizes="204x204">
+ <link rel="stylesheet" href="style.css"><link rel="stylesheet" href="history.css">
+</head>
+<body class="history-page">
+ <header class="site-header"><div class="wrap site-header-inner"><a class="brand-lockup" href="index.html" aria-label="BSL Study Support home"><img class="brand-icon" src="assets/brand/bsl-logo-204.png" alt=""><span class="brand-name">BSL Study Support</span></a><nav class="primary-nav" aria-label="Main navigation"><a class="primary-nav-link" href="index.html"><svg class="primary-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5c3.6-1.3 6.6-.6 9 1.3v13c-2.4-1.9-5.4-2.6-9-1.3zm18 0c-3.6-1.3-6.6-.6-9 1.3v13c2.4-1.9 5.4-2.6 9-1.3z"/></svg><span>Study Guide</span></a><a class="primary-nav-link" href="resources.html"><svg class="primary-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h4v14H4zM10 5h4v14h-4zM16 5l4 14"/><path d="M3 19h13"/></svg><span>Resources</span></a><a class="primary-nav-link active" href="history.html" aria-current="page"><span aria-hidden="true">⌛</span><span>History</span></a></nav></div></header>
+ <main class="wrap history-main">
+  <section class="history-hero" aria-labelledby="history-title"><p class="history-eyebrow">Explore British Deaf history</p><h1 id="history-title">Deaf History Challenge <span class="beta-pill">Beta</span></h1><p>Discover the people, events and milestones connected with Deaf history, language and culture in the UK. Build your knowledge at your own pace.</p><p class="beta-notice">Deaf History Challenge is currently in beta. Historical content is undergoing review, and card illustrations are temporary.</p></section>
+  <section id="history-progress" class="history-progress" aria-label="Your saved learning progress"><h2>Your progress</h2><p id="progress-summary">Progress is saved only in this browser.</p><p id="daily-summary"></p><button id="reset-progress" class="secondary" type="button">Reset saved progress</button></section>
+  <section id="history-readiness" class="history-readiness" role="status" aria-live="polite"><h2>Loading the provisional card set</h2><p>All enabled cards with year-level dates are included in gameplay.</p></section>
+  <section id="history-modes" class="history-modes" aria-labelledby="modes-heading"><h2 id="modes-heading">Choose a challenge</h2><div class="history-mode-grid">
+   <article class="history-mode-card"><span class="mode-art" aria-hidden="true">📅</span><h3>Guess the Year</h3><p>Estimate when a historical event took place and learn from the result.</p><button type="button" data-mode="guess">Set up game</button></article>
+   <article class="history-mode-card"><span class="mode-art" aria-hidden="true">☀️</span><h3>Daily Challenge</h3><p>Place the same daily selection of events on a shared chronological timeline.</p><button type="button" data-mode="daily">Set up game</button></article>
+   <article class="history-mode-card"><span class="mode-art" aria-hidden="true">↔️</span><h3>Solo Challenge</h3><p>Build a timeline by placing events in chronological order.</p><button type="button" data-mode="solo">Set up game</button></article>
+  </div></section>
+  <section id="history-setup" class="history-panel" hidden aria-labelledby="setup-title"><h2 id="setup-title" tabindex="-1">Set up a challenge</h2><p id="setup-description"></p><form id="history-config">
+   <label>Number of cards<select id="history-count"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></label>
+   <fieldset id="history-categories"><legend>Categories <span id="category-count" class="subtle"></span></legend><p>Choose one or more categories to include any matching card. Leave all unchecked to include every category.</p><div class="filter-actions"><button id="select-categories" type="button">Select all</button><button id="clear-categories" type="button">Clear all</button></div><div id="category-options" class="category-options"></div></fieldset>
+   <label id="difficulty-control">Difficulty<select id="history-difficulty"><option value="">Any difficulty</option><option value="1">1 · Introductory</option><option value="2">2 · Developing</option><option value="3">3 · Advanced</option></select></label>
+   <label class="checkline" id="hint-control"><input id="history-hints" type="checkbox" checked> Enable hints</label>
+   <p id="setup-message" class="history-message" role="status" aria-live="polite"></p><div class="history-actions"><button id="start-game" type="submit">Start challenge</button><button id="cancel-setup" type="button" class="secondary">Back</button></div>
+  </form></section>
+  <section id="history-game" class="history-panel" hidden aria-labelledby="game-title"><div class="game-heading"><div><p id="game-progress" class="history-eyebrow"></p><h2 id="game-title" tabindex="-1">Challenge</h2></div><button id="leave-game" class="secondary" type="button">Leave challenge</button></div><div id="game-content"></div><p id="game-feedback" class="history-message" role="status" aria-live="polite"></p></section>
+  <section id="history-results" class="history-panel" hidden aria-labelledby="results-title"><h2 id="results-title" tabindex="-1">Challenge complete</h2><div id="results-content"></div><div class="history-actions"><button id="review-missed" type="button">Practise missed cards</button><button id="new-game" type="button" class="secondary">Choose another challenge</button></div></section>
+  <section class="history-review" aria-labelledby="review-heading"><details><summary id="review-heading">About the beta card set</summary><div id="review-summary"><p>The supplied provisional cards are available across the three challenges. Category illustrations are temporary, and original image URLs are retained in the data for later review but are not requested by this beta.</p><p id="review-count"></p><ul id="review-cards" class="review-list"></ul></div></details></section>
+  <section class="history-credits" aria-labelledby="credits-heading"><h2 id="credits-heading">Sources and credits</h2><p>Historical source links and image attribution appear when they are available in the card data. Original historical image URLs are not loaded in this beta.</p></section>
+  <footer class="site-footer"><p>BSL Study Support is an independent learning resource. Historical content is subject to review.</p><p class="copyright-notice">Copyright © 2026 ifm2.</p></footer>
+ </main>
+ <script src="data/history-cards.js"></script><script src="history-data.js"></script><script src="history-illustrations.js"></script><script src="history-game.js"></script><script src="history-ui.js"></script>
+</body></html>

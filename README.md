@@ -26,6 +26,30 @@ Choose **Resources** beside the level selector to open the resource library. Sea
 
 To review and manage resources on your computer, run `node tools/resources_editor_server.js` from the repository root and open `http://127.0.0.1:4175/ResourceReviewer.html`. Open `http://127.0.0.1:4175/resources.html` to preview the public page; the server root remains the regular dictionary homepage. The reviewer supports separate resource and featured images, uploads images under `images/resources/`, and refreshes the sanitised public JSON and JavaScript runtime copy when you save. It can discover possible images from public resource websites; review candidates before selecting them. Draft and hidden resources stay out of the public files; private editorial notes and image-review flags are removed from them. `ResourceReviewer.html` and the editor server are excluded from the GitHub Pages site. See [the resource editor guide](RESOURCE_EDITOR.md) for details and discovery limits.
 
+## History section
+
+Choose **History** in the site navigation to open the Deaf History Challenge. It includes Guess the Year, Solo Challenge and Daily Challenge, with local browser progress and Sources & Credits support. The data contract and exact column mappings are in [the History schema](docs/history/DATA_SCHEMA.md); the feature requirements and staged plan are in [the History spec](docs/history/spec.md) and [plan](docs/history/PLAN.md).
+
+The initial card source is `data/history-cards.csv`. Keep the existing spreadsheet column names and stable IDs when updating it. The page uses `data/history-cards.js` as a generated copy so the site also works when opened from `file://`; after replacing the CSV, run:
+
+```text
+python tools/generate_history_data.py
+```
+
+To review cards locally, open `history-reviewer.html` directly in a browser. It starts with the bundled CSV; use **Load a CSV version** to continue a saved review. The panel displays card text and a selected image preview, and lets you edit the spreadsheet fields. Content and image rights have separate approval actions. Content approval requires an enabled card, a historical source URL, and an explicit review confirmation. Image-rights approval requires an image URL, its actual licence or rights basis, an image/rights source URL, and explicit confirmation. These actions record your review; they do not verify facts, licences, or permission automatically. Save a reviewed CSV, replace `data/history-cards.csv` with it, then regenerate `data/history-cards.js` with the command above. The reviewer is excluded from the published GitHub Pages site.
+
+The beta makes all 92 valid enabled cards playable while preserving their original provisional wording, dates and image URLs. Original external historical images are not requested or displayed; local category illustrations are used instead. `BSLHistoryConfig.usePlaceholderImages` defaults to `true`. Guess the Year, Solo Challenge and Daily Challenge support category and difficulty selection; the daily selection is stable for the date, card set and filters. The landing page labels the section as beta. Historical verification and final image review are scheduled for a later pass with the local reviewer.
+
+Focused checks for the History data, game rules and browser page are:
+
+```text
+node tests/history-data.cjs
+node tests/history-game.cjs
+node tests/history-ui.cjs
+```
+
+The History browser test uses Playwright and Chromium. Set `CHROMIUM_PATH` if Chromium is not at `/usr/bin/chromium`.
+
 ## Practice mode
 
 Practice shows one sign at a time. Select a category or leave **All categories** selected to practise the whole lesson or topic. Search can also narrow the set.
