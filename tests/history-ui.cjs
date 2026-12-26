@@ -32,10 +32,18 @@ for(const name of categoryThemes){const slug=name.toLowerCase().replace(/[^a-z0-
   assert.equal(await page.locator('.beta-pill').textContent(),'Beta');
   assert.equal(await page.locator('.beta-notice').textContent(),'Deaf History Challenge is currently in beta. Historical content is undergoing review, and card illustrations are temporary.');
   assert.equal(await page.locator('.beta-notice').count(),1);
+  assert.match(await page.locator('.history-mode-card').nth(1).innerText(),/six shared events/,'Daily is described as the shared six-event challenge');
+  assert.match(await page.locator('.history-mode-card').nth(2).innerText(),/fresh random timeline each time/,'Solo is described as a new random run');
   assert.equal(await page.locator('img[src^="http"]').count(),0,'the beta does not load remote images');
   assert.deepEqual(originalImageRequests,[]);
   assert.deepEqual(externalRequests,[],'the History page makes no external network requests');
   assert.equal(await page.locator('[data-mode="guess"]').isEnabled(),true);
+  await page.locator('[data-mode="daily"]').click();
+  assert.match(await page.locator('#daily-default-summary').textContent(),/6 event cards, all tags selected, any difficulty/);
+  assert.equal(await page.locator('#daily-settings-fields').isHidden(),true);
+  await page.click('#daily-settings-toggle');
+  assert.equal(await page.locator('#category-options input:checked').count(),12,'all 12 real card tags are selected by default for Daily');
+  await page.locator('[data-mode="guess"]').click();
   await page.getByRole('button',{name:'Set up game'}).first().click();
   assert.match(await page.locator('#category-count').innerText(),/92 eligible year-precision cards/);
   assert.equal(await page.locator('#start-game').isEnabled(),true);
@@ -121,12 +129,20 @@ for(const name of categoryThemes){const slug=name.toLowerCase().replace(/[^a-z0-
 
   async function dailyAttempt(correct){
    await gamePage.getByRole('button',{name:'Choose another challenge'}).click();
-   await gamePage.locator('[data-mode="guess"]').click();
+   await gamePage.locator('[data-mode="daily"]').click();
+   assert.match(await gamePage.locator('#setup-description').textContent(),/Europe\/London/);
+   assert.match(await gamePage.locator('#setup-description').textContent(),/shared six-event timeline/);
+   assert.match(await gamePage.locator('#daily-default-summary').textContent(),/6 event cards, all tags selected, any difficulty/);
+   assert.equal(await gamePage.locator('#daily-settings-toggle').textContent(),'Settings');
+   assert.equal(await gamePage.locator('#daily-settings-toggle').getAttribute('aria-expanded'),'false');
+   assert.equal(await gamePage.locator('#daily-settings-fields').isHidden(),true,'Daily filters are tucked behind Settings');
+   assert.equal(await gamePage.locator('#history-count-control').isHidden(),true,'Daily defaults to six total events without exposing an internal five-placement count');
+   await gamePage.click('#daily-settings-toggle');
+   assert.equal(await gamePage.locator('#daily-settings-fields').isVisible(),true);
+   assert.equal(await gamePage.locator('#category-options input:checked').count(),3,'Daily starts with every tag in the synthetic test set selected');
    await gamePage.click('#clear-categories');
    await gamePage.check('#category-options input[value="Language"]');
    await gamePage.selectOption('#history-difficulty','1');
-   await gamePage.locator('[data-mode="daily"]').click();
-   assert.match(await gamePage.locator('#setup-description').textContent(),/Europe\/London/);
    assert.match(await gamePage.locator('#category-count').textContent(),/6 eligible year-precision cards/,'Daily applies category and difficulty filters');
    await gamePage.click('#start-game');
    assert.equal(await gamePage.locator('#game-content .timeline-item').count(),1,'anchor is additional to five challenge cards');
