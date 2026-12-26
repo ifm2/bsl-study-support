@@ -23,11 +23,25 @@
    <p class="conversation-beta-note">Beta: the same Level 1 skill set is used for Levels 1–4 for now. The skills will be updated to match the Signature specification.</p>
   </section>
   <section class="bingo-panel" aria-labelledby="bingo-heading">
-   <div class="bingo-toolbar"><div><h2 id="bingo-heading">Level 1 Bingo</h2><p id="bingo-progress" class="bingo-progress" role="status" aria-live="polite">0 of 25 squares complete.</p></div><button id="new-bingo-card" class="new-bingo-card" type="button">New card</button></div>
+   <div class="bingo-toolbar"><div><h2 id="bingo-heading">Level 1 Bingo</h2><p id="bingo-progress" class="bingo-progress" role="status" aria-live="polite">0 of 25 squares complete.</p></div><div class="bingo-session-tools"><div class="session-readouts"><p id="conversation-timer" class="conversation-timer" role="timer" aria-label="Elapsed conversation time">00:00</p><p id="bingo-score" class="bingo-score">Score: 0</p></div><button id="new-bingo-card" class="new-bingo-card" type="button">New card</button></div></div>
    <div id="bingo-grid" class="bingo-grid" role="group" aria-label="Randomized conversation skills bingo card"></div>
    <p class="bingo-rule">Bingo is five completed squares in a row, column or diagonal. The Questions square is complete when all six question words are checked.</p>
+   <p class="score-rule">Scoring: 10 points per skill, 10 points per extra use, 50 points per Bingo line and 100 points for Full House.</p>
+   <details class="exam-guidance"><summary>Level 1 rubric guidance</summary><p>The available Level 1 marking rubric gives its highest listed band for at least two different correctly fingerspelled words and at least three correct placement uses. BSL102 conversations must include references to numbers, but the source does not set a minimum number of references. These are rubric thresholds, not pass guarantees.</p><p>The latest Signature regulations listed are V1, November 2026; I could not find a 2027 regulation. They set the recorded conversation at 4–5 minutes.</p><p>Sources: <a href="https://www.signature.org.uk/wp-content/uploads/2023/12/BSL1-2023.pdf" target="_blank" rel="noopener noreferrer">Signature BSL1 Qualification Specification (October 2023, p. 28)</a> and <a href="https://www.signature.org.uk/wp-content/uploads/2026/11/Level-1-Assessment-Regulations.pdf" target="_blank" rel="noopener noreferrer">Level 1 Assessment Regulations (V1, November 2026)</a>.</p></details>
   </section>
+  <section class="conversation-timeline" aria-labelledby="timeline-heading">
+   <div class="timeline-heading"><div><h2 id="timeline-heading">Conversation timeline</h2><p id="timeline-caption">Your conversation starts when this page loads.</p></div></div>
+   <div class="timeline-plot" role="group" aria-label="Timeline from start to current conversation time">
+    <svg id="timeline-graph" viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true"><line x1="30" y1="91" x2="970" y2="91" class="timeline-baseline"></line></svg>
+    <div class="timeline-endpoints"><span>Start <time>00:00</time></span><span id="timeline-endpoint">Now <time>00:00</time></span></div>
+   </div>
+   <p id="timeline-empty" class="timeline-empty">Your checked skills and repeat uses will appear here as timeline spikes.</p>
+   <ol id="timeline-events" class="timeline-events" aria-label="Conversation event log"></ol>
+  </section>
+  <div id="game-toast" class="game-toast" role="status" aria-live="polite" aria-atomic="true" hidden></div>
+  <div id="confetti-layer" class="confetti-layer" aria-hidden="true"></div>
   <dialog id="question-dialog" class="question-dialog" aria-labelledby="question-dialog-title"><form method="dialog"><h2 id="question-dialog-title">Which question words did you use?</h2><p>Tick each question word that came up in your conversation.</p><div id="question-options" class="question-options"></div><button class="question-done" value="done">Done</button></form></dialog>
+  <dialog id="session-summary" class="session-summary" aria-labelledby="summary-title"><form method="dialog"><p class="summary-kicker">Conversation complete</p><h2 id="summary-title">Full House!</h2><p id="summary-score" class="summary-score"></p><h3>Your milestones</h3><ul id="summary-milestones" class="summary-milestones"></ul><h3>Skill use</h3><dl id="summary-counts" class="summary-counts"></dl><h3>Competition timeline</h3><ol id="summary-events" class="summary-events"></ol><button class="question-done" value="done">Close summary</button></form></dialog>
   <footer class="site-footer"><p>Comments, feedback or have a suggestion for a resource: <a href="https://ifm2.github.io/bsl-study-support/#feedback-email">email me</a></p><div class="support-link"><a href="https://ko-fi.com/S6S24KS6O" target="_blank" rel="noopener noreferrer"><img height="36" style="border:0;height:36px;" src="https://storage.ko-fi.com/cdn/kofi6.png?v=6" alt="Buy Me a Coffee at ko-fi.com"></a></div><p class="copyright-notice">Copyright © 2026 ifm2.</p></footer>
  </main>
  <script src="conversation.js?v=conversation-beta-1"></script>
