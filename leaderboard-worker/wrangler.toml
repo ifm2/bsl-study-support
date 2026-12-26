@@ -1,0 +1,12 @@
+name = "bsl-daily-leaderboard"
+main = "src/index.js"
+compatibility_date = "2025-02-14"
+
+[vars]
+ALLOWED_ORIGINS = "https://ifm2.github.io,http://localhost:4176,http://127.0.0.1:4176"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "bsl-daily-leaderboard"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+migrations_dir = "migrations"
