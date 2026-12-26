@@ -8,7 +8,8 @@
   {id:'questions',label:'Questions'},'Days of Week','Months','Age','Classifier (shape / size with hands)'
  ];
  const questionWords = ['Who','What','Why','When','How','Where'];
- const repeatableSkills = new Set(['Fingerspelling','Numbers','Use of Placement']);
+ const questionSkillLabels = questionWords.map(word=>'Questions: '+word);
+ const chartSkillLabels = skills.flatMap(skill=>typeof skill==='object'?questionSkillLabels:[skill]);
  const displayNames = {'Use of Placement':'Placement'};
  const grid = document.getElementById('bingo-grid');
  const levelSelect = document.getElementById('conversation-level');
@@ -16,6 +17,9 @@
  const progress = document.getElementById('bingo-progress');
  const timerDisplay = document.getElementById('conversation-timer');
  const scoreDisplay = document.getElementById('bingo-score');
+ const pauseButton = document.getElementById('timer-pause');
+ const resumeButton = document.getElementById('timer-resume');
+ const hideTimerButton = document.getElementById('timer-hide');
  const timelineGraph = document.getElementById('timeline-graph');
  const timelineEvents = document.getElementById('timeline-events');
  const timelineEmpty = document.getElementById('timeline-empty');
@@ -27,9 +31,8 @@
  const toast = document.getElementById('game-toast');
  const confettiLayer = document.getElementById('confetti-layer');
  let orderedSkills = [];
- let complete = new Set();
- let questionComplete = new Set();
- let useCounts = new Map();
+ let skillCounts = new Map();
+ let questionCounts = new Map();
  let completedLines = new Set();
  let lineTimes = new Map();
  let milestones = {row:null,column:null,diagonal:null};
@@ -37,6 +40,9 @@
  let score = 0;
  let startedAt = 0;
  let finishedAt = null;
+ let pausedAt = null;
+ let pausedTotalMs = 0;
+ let isPaused = false;
  let timerHandle = null;
  let toastHandle = null;
  let summaryHandle = null;
@@ -54,107 +60,149 @@
  }
  function bingoLines() {
   const lines = [];
-  for (let row = 0; row < 5; row++) lines.push({id:'row-'+row,type:'row',label:'Row '+(row+1),indices:Array.from({length:5},(_,col)=>row*5+col)});
-  for (let col = 0; col < 5; col++) lines.push({id:'column-'+col,type:'column',label:'Column '+(col+1),indices:Array.from({length:5},(_,row)=>row*5+col)});
+  for (let row=0;row<5;row++) lines.push({id:'row-'+row,type:'row',label:'Row '+(row+1),indices:Array.from({length:5},(_,col)=>row*5+col)});
+  for (let col=0;col<5;col++) lines.push({id:'column-'+col,type:'column',label:'Column '+(col+1),indices:Array.from({length:5},(_,row)=>row*5+col)});
   lines.push({id:'diagonal-0',type:'diagonal',label:'Diagonal 1',indices:[0,6,12,18,24]});
   lines.push({id:'diagonal-1',type:'diagonal',label:'Diagonal 2',indices:[4,8,12,16,20]});
   return lines;
  }
  const lines = bingoLines();
  function elapsedMs() {
-  return Math.max(0,(finishedAt === null ? performance.now() : finishedAt)-startedAt);
+  const end = finishedAt !== null ? finishedAt : isPaused ? pausedAt : performance.now();
+  return Math.max(0,end-startedAt-pausedTotalMs);
  }
  function clockTime(ms) {
-  const total = Math.floor(ms/1000);
-  const hours = Math.floor(total/3600);
-  const minutes = Math.floor((total%3600)/60);
-  const seconds = total%60;
+  const total=Math.floor(ms/1000), hours=Math.floor(total/3600), minutes=Math.floor((total%3600)/60), seconds=total%60;
   if (hours) return String(hours).padStart(2,'0')+':'+String(minutes).padStart(2,'0')+':'+String(seconds).padStart(2,'0');
   return String(minutes).padStart(2,'0')+':'+String(seconds).padStart(2,'0');
  }
  function spokenTime(ms) {
-  const total = Math.floor(ms/1000);
-  const hours = Math.floor(total/3600);
-  const minutes = Math.floor((total%3600)/60);
-  const seconds = total%60;
+  const total=Math.floor(ms/1000), hours=Math.floor(total/3600), minutes=Math.floor((total%3600)/60), seconds=total%60;
   if (hours) return hours+' hr '+minutes+' min '+seconds+' sec';
   if (minutes) return minutes+' min '+String(seconds).padStart(2,'0')+' sec';
   return seconds+' sec';
  }
- function questionCellIndex() { return orderedSkills.findIndex(item=>typeof item==='object'&&item.id==='questions'); }
+ function skillLabelAt(index) {
+  const skill=orderedSkills[index];
+  return typeof skill==='object'?skill.label:skill;
+ }
+ function questionCellIndex() {
+  return orderedSkills.findIndex(item=>typeof item==='object'&&item.id==='questions');
+ }
  function isComplete(index) {
   const skill=orderedSkills[index];
-  return typeof skill==='object'&&skill.id==='questions' ? questionComplete.size===questionWords.length : complete.has(index);
+  if (typeof skill==='object'&&skill.id==='questions') return questionWords.every(word=>(questionCounts.get('Questions: '+word)||0)>0);
+  return (skillCounts.get(skill)||0)>0;
  }
  function completedSquareCount() {
   return orderedSkills.reduce((total,_,index)=>total+Number(isComplete(index)),0);
  }
+ function updateTimerButtons() {
+  pauseButton.disabled=isPaused||finishedAt!==null;
+  resumeButton.disabled=!isPaused||finishedAt!==null;
+  hideTimerButton.textContent=timerDisplay.hidden?'Show':'Hide';
+  hideTimerButton.setAttribute('aria-label',timerDisplay.hidden?'Show conversation timer':'Hide conversation timer');
+ }
  function updateTimerDisplay() {
-  const time = clockTime(elapsedMs());
-  timerDisplay.textContent = time;
-  timelineEndpoint.querySelector('time').textContent = time;
+  const time=clockTime(elapsedMs());
+  timerDisplay.textContent=isPaused?'Paused · '+time:time;
+  timerDisplay.setAttribute('aria-label',isPaused?'Conversation timer paused at '+time:'Elapsed conversation time '+time);
+  timelineEndpoint.querySelector('time').textContent=time;
   renderTimeline(false);
  }
  function updateScore() {
-  scoreDisplay.textContent = 'Score: '+score;
+  scoreDisplay.textContent='Score: '+score;
  }
- function addEvent(label,type) {
-  const event = {label,type,elapsed:elapsedMs()};
+ function addEvent(label,type,skill,useCount) {
+  const event={label,type,skill:skill||null,useCount:useCount||0,elapsed:elapsedMs()};
   events.push(event);
   return event;
  }
  function createSvgElement(tag,attributes) {
-  const node = document.createElementNS(svgNS,tag);
+  const node=document.createElementNS(svgNS,tag);
   Object.keys(attributes).forEach(key=>node.setAttribute(key,String(attributes[key])));
   return node;
  }
  function renderTimeline(includeEventList=true) {
-  const baseline = timelineGraph.querySelector('.timeline-baseline');
-  timelineGraph.replaceChildren(baseline);
-  const duration = Math.max(elapsedMs(),1000);
-  events.forEach((event,index) => {
-   const x = 30+Math.min(1,event.elapsed/duration)*940;
-   const height = event.type === 'finish' ? 82 : event.type === 'bingo' ? 68 : event.type === 'repeat' ? 48+(index%3)*7 : 30+(index%4)*8;
-   const stem = createSvgElement('line',{x1:x,y1:91,x2:x,y2:91-height,class:'timeline-spike '+event.type});
-   const circle = createSvgElement('circle',{cx:x,cy:91-height,r:event.type==='finish'?5:3.5,class:'timeline-dot '+event.type});
-   const title = createSvgElement('title',{});
-   title.textContent = event.label+' at '+clockTime(event.elapsed);
-   stem.append(title);
-   timelineGraph.append(stem,circle);
+  const plotEvents=events.filter(event=>event.skill);
+  const laneTop=22, laneHeight=31, width=1200, plotLeft=252, plotRight=1180;
+  const axisY=laneTop+chartSkillLabels.length*laneHeight+6;
+  const chartHeight=axisY+55;
+  const duration=Math.max(elapsedMs(),1000);
+  timelineGraph.setAttribute('viewBox','0 0 '+width+' '+chartHeight);
+  timelineGraph.replaceChildren();
+  const axisTitle=createSvgElement('text',{x:8,y:14,class:'timeline-axis-title'});
+  axisTitle.textContent='Skill';
+  timelineGraph.append(axisTitle);
+  chartSkillLabels.forEach((label,index)=>{
+   const y=laneTop+index*laneHeight;
+   const text=createSvgElement('text',{x:8,y:y+19,class:'timeline-skill-label'});
+   text.textContent=displayNames[label]||label;
+   const lane=createSvgElement('line',{x1:plotLeft,y1:y+laneHeight-3,x2:plotRight,y2:y+laneHeight-3,class:'timeline-lane'});
+   timelineGraph.append(text,lane);
   });
-  timelineEmpty.hidden = events.length > 0;
-  timelineCaption.textContent = finishedAt === null
-   ? 'Timer started when this page loaded. Each checked skill and repeat use makes a spike.'
-   : 'Conversation finished after '+spokenTime(finishedAt)+'.';
-  timelineEndpoint.firstChild.textContent = finishedAt === null ? 'Now ' : 'Finish ';
-  timelineEndpoint.querySelector('time').textContent = clockTime(elapsedMs());
+  for (let tick=0;tick<=4;tick++) {
+   const x=plotLeft+(plotRight-plotLeft)*(tick/4);
+   timelineGraph.append(createSvgElement('line',{x1:x,y1:laneTop-4,x2:x,y2:axisY,class:'timeline-time-grid'}));
+   const label=createSvgElement('text',{x:x,y:axisY+23,class:'timeline-time-label','text-anchor':tick===0?'start':tick===4?'end':'middle'});
+   label.textContent=clockTime(duration*(tick/4));
+   timelineGraph.append(label);
+  }
+  timelineGraph.append(createSvgElement('line',{x1:plotLeft,y1:axisY,x2:plotRight,y2:axisY,class:'timeline-time-axis'}));
+  const xTitle=createSvgElement('text',{x:(plotLeft+plotRight)/2,y:axisY+45,class:'timeline-axis-title','text-anchor':'middle'});
+  xTitle.textContent='Time from start';
+  timelineGraph.append(xTitle);
+  const counts=new Map();
+  plotEvents.forEach(event=>{
+   const skill=event.skill;
+   const laneIndex=chartSkillLabels.indexOf(skill);
+   if (laneIndex<0) return;
+   const count=(counts.get(skill)||0)+1;
+   counts.set(skill,count);
+   const x=plotLeft+Math.min(1,event.elapsed/duration)*(plotRight-plotLeft);
+   const laneY=laneTop+laneIndex*laneHeight+laneHeight-4;
+   const height=Math.min(laneHeight-5,5+count*4);
+   const bar=createSvgElement('rect',{x:x-3,y:laneY-height,width:6,height:height,rx:2,class:'timeline-bar '+event.type});
+   const title=createSvgElement('title',{});
+   title.textContent=skill+' use '+count+' at '+clockTime(event.elapsed);
+   bar.append(title);
+   timelineGraph.append(bar);
+  });
+  timelineEmpty.hidden=plotEvents.length>0;
+  timelineCaption.textContent=isPaused
+   ? 'Timer paused at '+clockTime(elapsedMs())+'. Bar height shows the number of times each skill has been used.'
+   : finishedAt!==null
+    ? 'Conversation finished after '+spokenTime(elapsedMs())+'. Bar height shows the number of times each skill was used.'
+    : 'Time runs from start to now. Each skill use adds a bar; bar height shows its use count.';
+  const endpointWord=finishedAt!==null?'Finish ':isPaused?'Paused ':'Now ';
+  timelineEndpoint.firstChild.textContent=endpointWord;
+  timelineEndpoint.querySelector('time').textContent=clockTime(elapsedMs());
   if (!includeEventList) return;
   timelineEvents.replaceChildren();
-  events.forEach(event => {
-   const item = document.createElement('li');
-   const time = document.createElement('time');
-   time.textContent = clockTime(event.elapsed);
-   const min = Math.floor(event.elapsed/60000);
-   const sec = Math.floor(event.elapsed/1000)%60;
-   time.dateTime = 'PT'+min+'M'+sec+'S';
-   const label = document.createElement('span');
-   label.textContent = event.label;
+  plotEvents.forEach(event=>{
+   const item=document.createElement('li');
+   const time=document.createElement('time');
+   time.textContent=clockTime(event.elapsed);
+   const min=Math.floor(event.elapsed/60000), sec=Math.floor(event.elapsed/1000)%60;
+   time.dateTime='PT'+min+'M'+sec+'S';
+   const label=document.createElement('span');
+   label.textContent=event.label;
    item.append(time,label);
    timelineEvents.append(item);
   });
  }
  function showCelebration(message) {
-  toast.textContent = message;
-  toast.hidden = false;
+  toast.textContent=message;
+  toast.hidden=false;
   toast.classList.remove('is-visible');
   requestAnimationFrame(()=>toast.classList.add('is-visible'));
   clearTimeout(toastHandle);
-  toastHandle = setTimeout(()=>{toast.classList.remove('is-visible');setTimeout(()=>{toast.hidden=true},250)},2400);
+  toastHandle=setTimeout(()=>{toast.classList.remove('is-visible');setTimeout(()=>{toast.hidden=true},250)},2400);
   clearTimeout(confettiHandle);
   confettiLayer.replaceChildren();
-  for (let i=0;i<42;i++) {
-   const piece = document.createElement('span');
-   piece.className = 'confetti-piece';
+  for(let i=0;i<42;i++) {
+   const piece=document.createElement('span');
+   piece.className='confetti-piece';
    piece.style.setProperty('--dx',(Math.round(Math.random()*800-400))+'px');
    piece.style.setProperty('--dy',(-100-Math.round(Math.random()*450))+'px');
    piece.style.setProperty('--turn',(Math.round(Math.random()*1000-500))+'deg');
@@ -164,131 +212,156 @@
   }
   confettiLayer.classList.remove('is-bursting');
   requestAnimationFrame(()=>confettiLayer.classList.add('is-bursting'));
-  confettiHandle = setTimeout(()=>{confettiLayer.classList.remove('is-bursting');confettiLayer.replaceChildren()},1800);
+  confettiHandle=setTimeout(()=>{confettiLayer.classList.remove('is-bursting');confettiLayer.replaceChildren()},1800);
  }
  function announceProgress() {
-  const count = completedSquareCount();
-  const winning = lines.filter(line=>line.indices.every(isComplete));
-  const winners = new Set(winning.flatMap(line=>line.indices));
+  const count=completedSquareCount();
+  const winning=lines.filter(line=>line.indices.every(isComplete));
+  const winners=new Set(winning.flatMap(line=>line.indices));
   grid.querySelectorAll('.bingo-cell').forEach(button=>button.classList.toggle('is-in-bingo',winners.has(Number(button.dataset.index))));
-  progress.textContent = finishedAt === null ? count+' of 25 squares complete.' : 'Full House! All 25 squares complete.';
+  progress.textContent=finishedAt===null?count+' of 25 squares complete.':'Full House! All 25 squares complete.';
+ }
+ function useCountForSkill(index) {
+  const skill=orderedSkills[index];
+  if (typeof skill==='object'&&skill.id==='questions') return questionWords.reduce((sum,word)=>sum+(questionCounts.get('Questions: '+word)||0),0);
+  return skillCounts.get(skill)||0;
+ }
+ function updateQuestionOptionCounts() {
+  questionOptions.querySelectorAll('.question-option').forEach(option=>{
+   const word=option.dataset.word;
+   const count=questionCounts.get('Questions: '+word)||0;
+   option.querySelector('.question-use-count').textContent=count+' uses';
+   option.querySelector('.question-add').disabled=isPaused||finishedAt!==null;
+  });
  }
  function updateCardStates() {
-  grid.querySelectorAll('.bingo-tile').forEach(tile => {
-   const index = Number(tile.dataset.index);
-   const skill = orderedSkills[index];
-   const label = typeof skill === 'object' ? skill.label : skill;
-   const isQuestion = typeof skill === 'object' && skill.id === 'questions';
-   const button = tile.querySelector('.bingo-cell');
-   const done = isComplete(index);
+  grid.querySelectorAll('.bingo-tile').forEach(tile=>{
+   const index=Number(tile.dataset.index);
+   const skill=orderedSkills[index];
+   const label=skillLabelAt(index);
+   const isQuestion=typeof skill==='object'&&skill.id==='questions';
+   const button=tile.querySelector('.bingo-cell');
+   const done=isComplete(index);
    button.classList.toggle('is-complete',done);
    button.setAttribute('aria-pressed',String(done));
-   const count = tile.querySelector('.bingo-cell-subcount');
-   if (count) count.textContent = questionComplete.size+'/6';
-   button.setAttribute('aria-label',isQuestion ? label+', '+questionComplete.size+' of 6 question words included'+(done?', complete':'') : label+(done?', complete':''));
-   const controls = tile.querySelector('.repeat-controls');
-   if (controls) {
-    controls.hidden = !done;
-    const n = useCounts.get(label)||0;
-    controls.querySelector('.repeat-count').textContent = '×'+n;
-    const addButton = controls.querySelector('.repeat-add');
-    addButton.disabled = finishedAt !== null;
-    addButton.setAttribute('aria-label','Record another '+label+' use');
-   }
+   button.disabled=isPaused||finishedAt!==null;
+   const questionCount=tile.querySelector('.bingo-cell-subcount');
+   if (questionCount) questionCount.textContent=questionWords.filter(word=>(questionCounts.get('Questions: '+word)||0)>0).length+'/6';
+   const controls=tile.querySelector('.repeat-controls');
+   const count=useCountForSkill(index);
+   controls.querySelector('.repeat-count').textContent='×'+count;
+   controls.querySelector('.repeat-count').hidden=count===0;
+   const addButton=controls.querySelector('.repeat-add');
+   addButton.disabled=isPaused||finishedAt!==null;
+   addButton.setAttribute('aria-label',isQuestion?'Log another question word':'Log another '+label+' use');
+   const accessibleName=isQuestion?label+', '+questionWords.filter(word=>(questionCounts.get('Questions: '+word)||0)>0).length+' of 6 question words used':label+(count?' · '+count+' uses':'');
+   button.setAttribute('aria-label',accessibleName+(done?', complete':''));
   });
+  updateQuestionOptionCounts();
   announceProgress();
   updateScore();
  }
+ function addSkillUse(label) {
+  if (isPaused||finishedAt!==null) return;
+  const previous=skillCounts.get(label)||0;
+  const count=previous+1;
+  skillCounts.set(label,count);
+  score+=10;
+  addEvent(label+(count>1?' (use '+count+')':''),count>1?'repeat':'skill',label,count);
+  updateCardStates();
+  renderTimeline();
+  processCompletedLines();
+ }
+ function addQuestionUse(word) {
+  if (isPaused||finishedAt!==null) return;
+  const key='Questions: '+word;
+  const previous=questionCounts.get(key)||0;
+  const wasComplete=isComplete(questionCellIndex());
+  const count=previous+1;
+  questionCounts.set(key,count);
+  const questionDone=!wasComplete&&isComplete(questionCellIndex());
+  if (previous>0||questionDone) score+=10;
+  addEvent(key+(count>1?' (use '+count+')':''),count>1?'repeat':'skill',key,count);
+  updateCardStates();
+  renderTimeline();
+  processCompletedLines();
+ }
  function renderQuestionOptions() {
   questionOptions.replaceChildren();
-  questionWords.forEach(word => {
-   const label = document.createElement('label');
-   label.className = 'question-option';
-   const input = document.createElement('input');
-   input.type = 'checkbox';
-   input.checked = questionComplete.has(word);
-   input.disabled = input.checked || finishedAt !== null;
-   input.addEventListener('change',() => {
-    if (!input.checked) return;
-    const wasComplete = isComplete(questionCellIndex());
-    questionComplete.add(word);
-    input.disabled = true;
-    addEvent('Question word: '+word,'skill');
-    if (!wasComplete && isComplete(questionCellIndex())) score += 10;
-    updateCardStates();
-    renderTimeline();
-    processCompletedLines();
-   });
-   const text = document.createElement('span');
-   text.textContent = word;
-   label.append(input,text);
-   questionOptions.append(label);
+  questionWords.forEach(word=>{
+   const key='Questions: '+word;
+   const row=document.createElement('div');
+   row.className='question-option';
+   row.dataset.word=word;
+   const name=document.createElement('span');
+   name.className='question-word';
+   name.textContent=word;
+   const count=document.createElement('span');
+   count.className='question-use-count';
+   count.textContent=(questionCounts.get(key)||0)+' uses';
+   const add=document.createElement('button');
+   add.type='button';
+   add.className='question-add';
+   add.textContent='+';
+   add.disabled=isPaused||finishedAt!==null;
+   add.setAttribute('aria-label','Log use of question word '+word);
+   add.addEventListener('click',()=>addQuestionUse(word));
+   row.append(name,count,add);
+   questionOptions.append(row);
   });
+ }
+ function openQuestionDialog() {
+  renderQuestionOptions();
+  if (typeof questionDialog.showModal==='function') questionDialog.showModal();
+  else questionDialog.setAttribute('open','');
  }
  function renderGrid() {
   grid.replaceChildren();
-  orderedSkills.forEach((skill,index) => {
-   const isQuestion = typeof skill === 'object' && skill.id === 'questions';
-   const label = isQuestion ? skill.label : skill;
-   const done = isComplete(index);
-   const tile = document.createElement('div');
-   tile.className = 'bingo-tile';
-   tile.dataset.index = index;
-   const button = document.createElement('button');
-   button.type = 'button';
-   button.className = 'bingo-cell'+(done?' is-complete':'')+(isQuestion?' is-question':'');
-   button.dataset.index = index;
+  orderedSkills.forEach((skill,index)=>{
+   const isQuestion=typeof skill==='object'&&skill.id==='questions';
+   const label=isQuestion?skill.label:skill;
+   const done=isComplete(index);
+   const tile=document.createElement('div');
+   tile.className='bingo-tile has-repeat';
+   tile.dataset.index=index;
+   const button=document.createElement('button');
+   button.type='button';
+   button.className='bingo-cell'+(done?' is-complete':'')+(isQuestion?' is-question':'');
+   button.dataset.index=index;
    button.setAttribute('aria-pressed',String(done));
-   button.setAttribute('aria-label',isQuestion ? label+', '+questionComplete.size+' of 6 question words included'+(done?', complete':'') : label+(done?', complete':''));
-   const inner = document.createElement('span'); inner.className = 'bingo-cell-inner';
-   const front = document.createElement('span'); front.className = 'bingo-cell-face bingo-cell-front'; front.setAttribute('aria-hidden','true');
-   const frontLabel = document.createElement('span'); frontLabel.textContent = label; front.append(frontLabel);
-   if (isQuestion) { const count = document.createElement('span'); count.className = 'bingo-cell-subcount'; count.textContent = questionComplete.size+'/6'; front.append(count); }
-   const back = document.createElement('span'); back.className = 'bingo-cell-face bingo-cell-back'; back.textContent = label; back.setAttribute('aria-hidden','true');
+   button.setAttribute('aria-label',isQuestion?label+', '+questionWords.filter(word=>(questionCounts.get('Questions: '+word)||0)>0).length+' of 6 question words used':label);
+   const inner=document.createElement('span'); inner.className='bingo-cell-inner';
+   const front=document.createElement('span'); front.className='bingo-cell-face bingo-cell-front'; front.setAttribute('aria-hidden','true');
+   const frontLabel=document.createElement('span'); frontLabel.textContent=label; front.append(frontLabel);
+   if (isQuestion) { const sub=document.createElement('span'); sub.className='bingo-cell-subcount'; sub.textContent='0/6'; front.append(sub); }
+   const back=document.createElement('span'); back.className='bingo-cell-face bingo-cell-back'; back.textContent=label; back.setAttribute('aria-hidden','true');
    inner.append(front,back); button.append(inner);
-   button.addEventListener('click',() => {
-    if (finishedAt !== null) return;
-    if (isQuestion) {
-     renderQuestionOptions();
-     if (typeof questionDialog.showModal === 'function') questionDialog.showModal();
-     else questionDialog.setAttribute('open','');
-     return;
-    }
-    if (complete.has(index)) return;
-    complete.add(index);
-    if (repeatableSkills.has(label)) useCounts.set(label,1);
-    score += 10;
-    addEvent(label,'skill');
-    updateCardStates();
-    renderTimeline();
-    processCompletedLines();
+   button.addEventListener('click',()=>{
+    if (isPaused||finishedAt!==null) return;
+    if (isQuestion) { openQuestionDialog(); return; }
+    if ((skillCounts.get(label)||0)>0) return;
+    addSkillUse(label);
    });
    tile.append(button);
-   if (repeatableSkills.has(label)) {
-    tile.classList.add('has-repeat');
-    const controls = document.createElement('div');
-    controls.className = 'repeat-controls';
-    controls.hidden = !done;
-    const count = document.createElement('span');
-    count.className = 'repeat-count';
-    count.textContent = '×'+(useCounts.get(label)||0);
-    const addButton = document.createElement('button');
-    addButton.type = 'button';
-    addButton.className = 'repeat-add';
-    addButton.textContent = '+';
-    addButton.setAttribute('aria-label','Record another '+label+' use');
-    addButton.addEventListener('click',() => {
-     if (!complete.has(index)||finishedAt!==null) return;
-     const next = (useCounts.get(label)||0)+1;
-     useCounts.set(label,next);
-     score += 10;
-     addEvent(label+' (repeat '+next+')','repeat');
-     updateCardStates();
-     renderTimeline();
-    });
-    controls.append(count,addButton);
-    tile.append(controls);
-   }
+   const controls=document.createElement('div');
+   controls.className='repeat-controls';
+   const count=document.createElement('span');
+   count.className='repeat-count';
+   count.textContent='×'+useCountForSkill(index);
+   count.hidden=useCountForSkill(index)===0;
+   const addButton=document.createElement('button');
+   addButton.type='button';
+   addButton.className='repeat-add';
+   addButton.textContent='+';
+   addButton.disabled=isPaused||finishedAt!==null;
+   addButton.setAttribute('aria-label',isQuestion?'Log another question word':'Log another '+label+' use');
+   addButton.addEventListener('click',()=>{
+    if (isPaused||finishedAt!==null) return;
+    if (isQuestion) { openQuestionDialog(); return; }
+    addSkillUse(label);
+   });
+   controls.append(count,addButton);
+   tile.append(controls);
    grid.append(tile);
   });
   announceProgress();
@@ -296,98 +369,123 @@
  }
  function fillList(node,values) {
   node.replaceChildren();
-  values.forEach(value=>{
-   const item = document.createElement('li');
-   item.textContent = value;
-   node.append(item);
-  });
+  values.forEach(value=>{const item=document.createElement('li');item.textContent=value;node.append(item)});
  }
  function openSummary() {
-  document.getElementById('summary-score').textContent = 'Final score: '+score+' points · Total conversation time: '+spokenTime(finishedAt)+'.';
-  const milestoneRows = [
+  document.getElementById('summary-score').textContent='Final score: '+score+' points · Total conversation time: '+spokenTime(elapsedMs())+'.';
+  const milestoneRows=[
    ['First row',milestones.row],
    ['First column',milestones.column],
    ['First diagonal',milestones.diagonal]
-  ].map(([name,line])=>name+': '+(line ? line.label+' at '+spokenTime(lineTimes.get(line.id)) : 'not completed'));
-  milestoneRows.push('Full House: all 25 squares at '+spokenTime(finishedAt));
+  ].map(([name,line])=>name+': '+(line?spokenTime(lineTimes.get(line.id)):'not completed'));
+  milestoneRows.push('Full House: all 25 squares at '+spokenTime(elapsedMs()));
   fillList(document.getElementById('summary-milestones'),milestoneRows);
-  const counts = document.getElementById('summary-counts');
+  const counts=document.getElementById('summary-counts');
   counts.replaceChildren();
   ['Fingerspelling','Numbers','Use of Placement'].forEach(name=>{
-   const term = document.createElement('dt'); term.textContent = displayNames[name]||name;
-   const value = document.createElement('dd'); value.textContent = String(useCounts.get(name)||0)+' uses';
+   const term=document.createElement('dt'); term.textContent=displayNames[name]||name;
+   const value=document.createElement('dd'); value.textContent=String(skillCounts.get(name)||0)+' uses';
    counts.append(term,value);
   });
-  const eventList = document.getElementById('summary-events');
+  const eventList=document.getElementById('summary-events');
   eventList.replaceChildren();
-  events.forEach(event=>{
-   const item = document.createElement('li');
-   const time = document.createElement('time'); time.textContent = clockTime(event.elapsed);
-   const label = document.createElement('span'); label.textContent = event.label;
+  events.filter(event=>event.skill).forEach(event=>{
+   const item=document.createElement('li');
+   const time=document.createElement('time'); time.textContent=clockTime(event.elapsed);
+   const label=document.createElement('span'); label.textContent=event.label;
    item.append(time,label); eventList.append(item);
   });
-  if (typeof summaryDialog.showModal === 'function') summaryDialog.showModal();
+  if (typeof summaryDialog.showModal==='function') summaryDialog.showModal();
   else summaryDialog.setAttribute('open','');
  }
  function finishGame(bingoAlreadyShown) {
-  if (finishedAt !== null) return;
-  finishedAt = elapsedMs();
-  score += 100;
+  if (finishedAt!==null) return;
+  finishedAt=performance.now();
+  score+=100;
   addEvent('Full House','finish');
-  if (timerHandle !== null) { clearInterval(timerHandle); timerHandle = null; }
+  if (timerHandle!==null) { clearInterval(timerHandle); timerHandle=null; }
   if (questionDialog.open) questionDialog.close();
+  updateTimerButtons();
   updateCardStates();
   updateTimerDisplay();
   renderTimeline();
   clearTimeout(summaryHandle);
-  const pause = bingoAlreadyShown ? 1100 : 0;
-  finishToastHandle = setTimeout(()=>showCelebration('FULL HOUSE! +100 points.'),pause);
-  summaryHandle = setTimeout(openSummary,pause+1500);
+  const pause=bingoAlreadyShown?1100:0;
+  finishToastHandle=setTimeout(()=>showCelebration('FULL HOUSE! +100 points.'),pause);
+  summaryHandle=setTimeout(openSummary,pause+1500);
  }
  function processCompletedLines() {
-  const newly = lines.filter(line=>!completedLines.has(line.id)&&line.indices.every(isComplete));
+  const newly=lines.filter(line=>!completedLines.has(line.id)&&line.indices.every(isComplete));
   if (!newly.length) return;
-  const time = elapsedMs();
-  newly.forEach(line => {
+  const time=elapsedMs();
+  newly.forEach(line=>{
    completedLines.add(line.id);
    lineTimes.set(line.id,time);
-   score += 50;
-   if (!milestones[line.type]) milestones[line.type] = line;
+   score+=50;
+   if (!milestones[line.type]) milestones[line.type]=line;
    addEvent(line.label+' complete','bingo');
   });
   renderTimeline();
   updateCardStates();
   showCelebration('Bingo! '+newly.map(line=>line.label).join(', ')+' complete. +'+(newly.length*50)+' points.');
-  if (completedSquareCount() === 25) finishGame(true);
+  if (completedSquareCount()===25) finishGame(true);
+ }
+ function pauseSession() {
+  if (isPaused||finishedAt!==null) return;
+  pausedAt=performance.now();
+  isPaused=true;
+  if (timerHandle!==null) { clearInterval(timerHandle); timerHandle=null; }
+  updateTimerButtons();
+  updateTimerDisplay();
+  updateCardStates();
+ }
+ function resumeSession() {
+  if (!isPaused||finishedAt!==null) return;
+  pausedTotalMs+=performance.now()-pausedAt;
+  pausedAt=null;
+  isPaused=false;
+  timerHandle=setInterval(updateTimerDisplay,1000);
+  updateTimerButtons();
+  updateTimerDisplay();
+  updateCardStates();
+ }
+ function toggleTimerVisibility() {
+  timerDisplay.hidden=!timerDisplay.hidden;
+  updateTimerButtons();
  }
  function beginSession() {
-  orderedSkills = shuffled(skills);
-  startedAt = performance.now();
-  finishedAt = null;
-  complete = new Set();
-  questionComplete = new Set();
-  useCounts = new Map();
-  completedLines = new Set();
-  lineTimes = new Map();
-  milestones = {row:null,column:null,diagonal:null};
-  events = [];
-  score = 0;
+  orderedSkills=shuffled(skills);
+  startedAt=performance.now();
+  finishedAt=null;
+  pausedAt=null;
+  pausedTotalMs=0;
+  isPaused=false;
+  skillCounts=new Map();
+  questionCounts=new Map();
+  completedLines=new Set();
+  lineTimes=new Map();
+  milestones={row:null,column:null,diagonal:null};
+  events=[];
+  score=0;
   clearTimeout(summaryHandle);
   clearTimeout(finishToastHandle);
   clearTimeout(confettiHandle);
   clearTimeout(toastHandle);
-  toast.hidden = true;
+  toast.hidden=true;
   confettiLayer.classList.remove('is-bursting');
   confettiLayer.replaceChildren();
-  if (timerHandle !== null) clearInterval(timerHandle);
-  timerHandle = setInterval(updateTimerDisplay,1000);
-  heading.textContent = 'Level '+levelSelect.value+' Bingo';
-  timelineEndpoint.firstChild.textContent = 'Now ';
+  if (timerHandle!==null) clearInterval(timerHandle);
+  timerHandle=setInterval(updateTimerDisplay,1000);
+  heading.textContent='Level '+levelSelect.value+' Bingo';
+  updateTimerButtons();
   updateTimerDisplay();
   renderGrid();
   renderTimeline();
  }
  document.getElementById('new-bingo-card').addEventListener('click',beginSession);
  levelSelect.addEventListener('change',()=>{heading.textContent='Level '+levelSelect.value+' Bingo';});
+ pauseButton.addEventListener('click',pauseSession);
+ resumeButton.addEventListener('click',resumeSession);
+ hideTimerButton.addEventListener('click',toggleTimerVisibility);
  beginSession();
 })();
