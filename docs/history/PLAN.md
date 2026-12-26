@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Deliver the History section described in [spec.md](spec.md) as a staged addition to the existing static BSL Study Support site. Keep the historical dataset separate from application code, preserve Study Guide and Resources behaviour, and keep Version 1.0 within the specified scope.
+Deliver the History section described in [SPEC.md](SPEC.md) as a staged addition to the existing static BSL Study Support site. Keep the historical dataset separate from application code, preserve Study Guide and Resources behaviour, and keep Version 1.0 within the specified scope.
 
 The lead developer owns architecture, coordination, integration and final verification. Use actual specialist subagents when development begins and when they are available. Limit initial parallel work to three agents, with clear file ownership and shared interfaces. Do not begin parallel implementation until the discovery decisions below are reviewed and approved by the lead.
 
@@ -84,12 +84,17 @@ Implementation uses browser globals for the data and game helpers to fit the no-
 
 ## Beta delivery plan (current direction)
 
-The owner has superseded prior review-gate and artwork assumptions for the beta. This section governs the current release; see [the beta direction in the spec](spec.md#18-beta-release-direction-supersedes-conflicting-requirements-above).
+The owner has superseded prior review-gate and artwork assumptions for the beta. This section governs the current release; see [the beta direction in the spec](SPEC.md#19-challenge-flow-revision).
 
 1. **Data integration:** preserve the supplied 92-row CSV and all source text, dates, URLs, and metadata. Make valid enabled records playable regardless of content or image-rights review status. Keep validation and duplicate-ID protection.
-2. **Game logic:** retain Guess the Year scoring and the shared timeline engine. All modes must accept category OR filters and difficulty filters. Daily starts with six total events (five placements plus its anchor), all tags selected by default, and filters behind a pre-start Settings button; its deck is deterministic by Europe/London date, stable IDs, selected filters, and card set. Solo starts a fresh random deck on each run. Configurable challenge lengths use 5/10/15/20 without silent truncation.
+2. **Game logic:** retain Guess the Year scoring and the shared timeline engine. Daily always uses the same six total events (five placements plus its anchor) for everyone on a Europe/London date, without filters. Custom supports category OR and difficulty filters, quick theme groups, configurable total event counts of 6/10/15/20, and exact-year Hard mode. Custom deck selection is fresh on each launch.
 3. **Card illustrations and UI:** provide local symbolic SVG illustrations selected from card wording and themed with the first category. Do not depict named people, copy third-party branding, or load original historical URLs. Default the central `BSLHistoryConfig.usePlaceholderImages` switch to `true`. Add a Beta label and one discreet beta notice. Keep controls keyboard and touch friendly, responsive, and reduced-motion aware.
 4. **Integration and QA:** lead agent checks all three end-to-end modes, score/results, filters, progress, no external original image requests, no page-wide mobile overflow, existing Study Guide and Resources behavior, and relevant unit/browser tests. Fix high-impact findings before handoff.
 5. **Publication preparation:** keep the static GitHub Pages root deployment. Confirm the final files are deployable by that existing process without adding a server or backend. Do not push or deploy as part of local verification.
 
 Historical content verification, source citations, original image rights, and finished artwork remain later editorial work and are not beta blockers. The local History Reviewer remains available for that phase. The beta does not convert provisional status into a claim that content or image rights have been verified.
+
+
+## Current challenge flow update
+
+The current UI has two entry points: Daily Challenge and Custom Challenge. Daily is a fixed deterministic six-card deck per Europe/London date with no settings. Custom combines the former Solo timeline and Guess the Year into one builder: quick theme launches and full tag/difficulty/count customisation, with exact-year Hard mode disabled by default. Daily score summaries and spoiler-free sharing use browser localStorage and Web Share/clipboard where supported. There is no cookie or backend persistence. The daily stats helper and game/UI tests cover these behaviors.

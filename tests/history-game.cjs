@@ -5,7 +5,7 @@ const game = globalThis.BSLHistoryGame;
 const cards = Array.from({ length: 25 }, (_, i) => ({ id: `DH${String(i + 1).padStart(3, '0')}`, year: 1000 + i * 10, datePrecision: 'Year', gameplayEligible: true }));
 const drafts = [{ id: 'draft', year: 100, gameplayEligible: false }];
 
-assert.deepEqual(game.LENGTHS, [5, 10, 15, 20]);
+assert.deepEqual(game.LENGTHS, [6, 10, 15, 20]);
 assert.equal(game.eligibleCards([...cards, cards[0], ...drafts]).length, 25);
 const impreciseCards = [
   { id: 'year', year: 1700, datePrecision: 'Year', gameplayEligible: true },
@@ -15,19 +15,19 @@ const impreciseCards = [
   { id: 'missing', year: 2000, datePrecision: '', gameplayEligible: true }
 ];
 assert.deepEqual(game.yearPrecisionCards(impreciseCards).map(card => card.id), ['year', 'exact']);
-assert.equal(game.selectDeck([...cards.slice(0, 4), ...impreciseCards.slice(2)], 5).reason, 'insufficient-cards');
+assert.equal(game.selectDeck([...cards.slice(0, 4), ...impreciseCards.slice(2)], 6).reason, 'insufficient-cards');
 assert.equal(game.createDailyDeck([...cards.slice(0, 5), ...impreciseCards.slice(2)], '2026-01-01').reason, 'insufficient-cards');
-assert.equal(game.selectDeck(cards, 5, () => 0).cards.length, 5);
-assert.equal(game.selectDeck(cards, 6).reason, 'invalid-length');
-assert.equal(game.selectDeck(cards.slice(0, 3), 5).reason, 'insufficient-cards');
+assert.equal(game.selectDeck(cards, 6, () => 0).cards.length, 6);
+assert.equal(game.selectDeck(cards, 5).reason, 'invalid-length');
+assert.equal(game.selectDeck(cards.slice(0, 3), 6).reason, 'insufficient-cards');
 for (const n of game.LENGTHS) {
   const selected = game.selectTimelineDeck(cards, n, () => 0);
   assert.equal(selected.ok, true);
-  assert.equal(selected.challenges.length, n);
-  assert.equal(selected.cards.length, n + 1);
+  assert.equal(selected.challenges.length, n - 1);
+  assert.equal(selected.cards.length, n);
   assert.equal(selected.anchor.id, selected.cards[0].id);
 }
-const shortTimeline = game.selectTimelineDeck(cards.slice(0, 5), 5);
+const shortTimeline = game.selectTimelineDeck(cards.slice(0, 5), 6);
 assert.equal(shortTimeline.reason, 'insufficient-cards');
 assert.equal(shortTimeline.requested, 6);
 
@@ -55,24 +55,8 @@ assert.equal(dailyA.ok, true);
 assert.deepEqual([dailyA.anchor.id, ...dailyA.challenges.map(c => c.id)], [dailyB.anchor.id, ...dailyB.challenges.map(c => c.id)]);
 assert.equal(new Set([dailyA.anchor.id, ...dailyA.challenges.map(c => c.id)]).size, 6);
 assert.equal(game.createDailyDeck(cards.slice(0, 5), '2026-01-01').reason, 'insufficient-cards');
-for (const n of game.LENGTHS) {
-  const dailyLength = game.createDailyDeck(cards, '2026-01-01', n);
-  assert.equal(dailyLength.ok, true);
-  assert.equal(dailyLength.challenges.length, n);
-}
-const filterCards = cards.map((card, index) => ({
-  ...card,
-  categories: index % 2 ? ['Technology'] : ['Language', 'People'],
-  difficulty: index % 3 === 0 ? 1 : 2
-}));
-const filteredDaily = game.createDailyDeck(filterCards, '2026-01-01', 5, { categories: ['Technology', 'Language'], difficulty: 1 });
-const filteredDailyReversed = game.createDailyDeck([...filterCards].reverse(), '2026-01-01', 5, { categories: ['Language', 'Technology'], difficulty: '1' });
-assert.equal(filteredDaily.ok, true);
-assert.deepEqual([filteredDaily.anchor.id, ...filteredDaily.challenges.map(card => card.id)], [filteredDailyReversed.anchor.id, ...filteredDailyReversed.challenges.map(card => card.id)], 'filtered daily selection is independent of input and category order');
-assert.equal(filteredDaily.challenges.length, 5);
-assert.ok([filteredDaily.anchor, ...filteredDaily.challenges].every(card => card.difficulty === 1 && card.categories.some(category => ['Technology', 'Language'].includes(category))));
-assert.equal(game.createDailyDeck(filterCards, '2026-01-01', 5, { categories: ['Arts'] }).reason, 'insufficient-cards');
-assert.equal(game.createDailyDeck(filterCards, '2026-01-01', 6).reason, 'invalid-length');
+assert.equal(game.createDailyDeck(cards, '2026-01-01').cards.length, 6);
+assert.equal(game.createDailyDeck(cards.slice(0, 5), '2026-01-01').reason, 'insufficient-cards');
 
 const memory = new Map();
 const storage = { getItem: key => memory.get(key) || null, setItem: (key, value) => memory.set(key, value), removeItem: key => memory.delete(key) };

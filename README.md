@@ -28,7 +28,7 @@ To review and manage resources on your computer, run `node tools/resources_edito
 
 ## History section
 
-Choose **History** in the site navigation to open the Deaf History Challenge. It includes Guess the Year, Solo Challenge and Daily Challenge, with local browser progress and Sources & Credits support. The data contract and exact column mappings are in [the History schema](docs/history/DATA_SCHEMA.md); the feature requirements and staged plan are in [the History spec](docs/history/spec.md) and [plan](docs/history/PLAN.md).
+Choose **History** in the site navigation to open the Deaf History Challenge. It includes Daily Challenge and Custom Challenge, with exact-year Hard mode available inside Custom Challenge and local browser progress and Sources & Credits support. The data contract and exact column mappings are in [the History schema](docs/history/DATA_SCHEMA.md); the feature requirements and staged plan are in [the History spec](docs/history/SPEC.md) and [plan](docs/history/PLAN.md).
 
 The initial card source is `data/history-cards.csv`. Keep the existing spreadsheet column names and stable IDs when updating it. The page uses `data/history-cards.js` as a generated copy so the site also works when opened from `file://`; after replacing the CSV, run:
 
@@ -38,7 +38,7 @@ python tools/generate_history_data.py
 
 To review cards locally, open `history-reviewer.html` directly in a browser. It starts with the bundled CSV; use **Load a CSV version** to continue a saved review. The panel displays card text and a selected image preview, and lets you edit the spreadsheet fields. Content and image rights have separate approval actions. Content approval requires an enabled card, a historical source URL, and an explicit review confirmation. Image-rights approval requires an image URL, its actual licence or rights basis, an image/rights source URL, and explicit confirmation. These actions record your review; they do not verify facts, licences, or permission automatically. Save a reviewed CSV, replace `data/history-cards.csv` with it, then regenerate `data/history-cards.js` with the command above. The reviewer is excluded from the published GitHub Pages site.
 
-The beta makes all 92 valid enabled cards playable while preserving their original provisional wording, dates and image URLs. Original external historical images are not requested or displayed; local category illustrations are used instead. `BSLHistoryConfig.usePlaceholderImages` defaults to `true`. Guess the Year, Solo Challenge and Daily Challenge support category and difficulty selection; the daily selection is stable for the date, card set and filters. The landing page labels the section as beta. Historical verification and final image review are scheduled for a later pass with the local reviewer.
+The beta makes all 92 valid enabled cards playable while preserving their original provisional wording, dates and image URLs. Original external historical images are not requested or displayed; local category illustrations are used instead. `BSLHistoryConfig.usePlaceholderImages` defaults to `true`. Custom Challenge supports theme shortcuts, category and difficulty filters, adjustable card counts, and exact-year Hard mode. Daily Challenge uses a fixed six-card selection for each Europe/London date, with scores saved locally for comparison and sharing. The landing page labels the section as beta. Historical verification and final image review are scheduled for a later pass with the local reviewer.
 
 Focused checks for the History data, game rules and browser page are:
 

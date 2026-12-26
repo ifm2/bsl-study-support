@@ -1,7 +1,8 @@
 (function (root) {
   'use strict';
 
-  const LENGTHS = [5, 10, 15, 20];
+  // Challenge lengths count all displayed event cards, including a timeline's starting anchor.
+  const LENGTHS = [6, 10, 15, 20];
   const DEFAULT_THRESHOLDS = [
     { maxDifference: 0, points: 100 },
     { maxDifference: 5, points: 80 },
@@ -48,11 +49,11 @@
     return { ok: true, cards: shuffle(eligible, random).slice(0, Number(length)) };
   }
 
-  function selectTimelineDeck(cards, challengeCount, random = Math.random) {
-    if (!LENGTHS.includes(Number(challengeCount))) return { ok: false, reason: 'invalid-length', cards: [] };
-    const needed = Number(challengeCount) + 1;
+  function selectTimelineDeck(cards, totalCount, random = Math.random) {
+    if (!LENGTHS.includes(Number(totalCount))) return { ok: false, reason: 'invalid-length', cards: [] };
+    const needed = Number(totalCount);
     const eligible = yearPrecisionCards(cards);
-    if (eligible.length < needed) return { ok: false, reason: 'insufficient-cards', requested: needed, challengeCount: Number(challengeCount), available: eligible.length, cards: [] };
+    if (eligible.length < needed) return { ok: false, reason: 'insufficient-cards', requested: needed, totalCount: Number(totalCount), available: eligible.length, cards: [] };
     const selected = shuffle(eligible, random).slice(0, needed);
     return { ok: true, anchor: selected[0], challenges: selected.slice(1), cards: selected };
   }
@@ -125,16 +126,12 @@
     };
   }
 
-  function createDailyDeck(cards, date = getLondonDate(), challengeCount = 5, filters = {}) {
-    if (!LENGTHS.includes(Number(challengeCount))) return { ok: false, reason: 'invalid-length', cards: [] };
-    const eligible = filterDailyCards(cards, filters).sort((a, b) => String(a.id) < String(b.id) ? -1 : String(a.id) > String(b.id) ? 1 : 0);
-    const needed = Number(challengeCount) + 1;
-    if (eligible.length < needed) return { ok: false, reason: 'insufficient-cards', requested: needed, challengeCount: Number(challengeCount), available: eligible.length, cards: [] };
-    const categories = Array.isArray(filters.categories) ? [...new Set(filters.categories.map(String))].sort() : [];
-    const difficulty = filters.difficulty === undefined || filters.difficulty === null ? '' : String(filters.difficulty).trim();
-    const filterKey = `${categories.join(',')}|${difficulty}`;
-    const chosen = shuffle(eligible, seededRandom(`${date}|${filterKey}|${eligible.map(card => card.id).join('|')}`)).slice(0, needed);
-    return { ok: true, date, anchor: chosen[0], challenges: chosen.slice(1), filters: { categories, difficulty } };
+  function createDailyDeck(cards, date = getLondonDate()) {
+    const totalCount = 6;
+    const eligible = yearPrecisionCards(cards).sort((a, b) => String(a.id) < String(b.id) ? -1 : String(a.id) > String(b.id) ? 1 : 0);
+    if (eligible.length < totalCount) return { ok: false, reason: 'insufficient-cards', requested: totalCount, available: eligible.length, cards: [] };
+    const chosen = shuffle(eligible, seededRandom(`${date}|${eligible.map(card => card.id).join('|')}`)).slice(0, totalCount);
+    return { ok: true, date, anchor: chosen[0], challenges: chosen.slice(1), cards: chosen };
   }
 
   function emptyProgress() {
@@ -227,7 +224,7 @@
     gamesByMode[mode] = (gamesByMode[mode] || 0) + 1;
     const next = { ...progress, gamesCompleted: (progress.gamesCompleted || 0) + 1, gamesByMode };
     if (mode === 'guess-year') next.bestYearScore = Math.max(next.bestYearScore || 0, Number(result.score) || 0);
-    if (mode === 'solo' || mode === 'daily') next.bestSoloScore = Math.max(next.bestSoloScore || 0, Number(result.score) || 0);
+    if (mode === 'solo' || mode === 'custom' || mode === 'daily') next.bestSoloScore = Math.max(next.bestSoloScore || 0, Number(result.score) || 0);
     return next;
   }
 

@@ -584,3 +584,13 @@ The immediate release target is a fully playable and publishable beta for owner 
 - Historical verification and original image licensing do not block beta publication because original images are not displayed. Keep the existing static GitHub Pages deployment model; do not add backend services.
 
 Beta acceptance requires all 92 cards to be playable, all three modes to work from start to finish, filters and scoring to work, daily selection to be deterministic, local progress to work, responsive layouts and existing-site regressions to be checked, and relevant automated checks to pass. Prepare the site for the existing deployment process; publication itself remains a separate deployment action.
+
+
+## 19. Challenge flow revision
+
+This section supersedes conflicting game-mode and daily-settings details above for the current beta.
+
+- The landing page offers exactly two entry points: Daily Challenge and Custom Challenge. Guess the Year is now the Custom Challenge Hard mode (exact-year entry); Solo Challenge is renamed Custom Challenge because every mode is played solo.
+- Daily Challenge is a shared, fixed six-event set per Europe/London calendar date, including one starting anchor and five scored placements. It has no pre-start filters or settings. The same six unique cards and order must be shown to everyone for that date, independent of local preferences. A browser may store one official result per date.
+- Custom Challenge provides Quick Launch with six cards by default, theme groups (including Education and Activism, Sports and People), card count selection and Hard mode off by default. Full customisation provides category OR filtering, difficulty, card count, hints and Hard mode. In timeline play, the selected count includes the anchor; in Hard mode all selected cards require exact-year input. Hard mode awards 100 for an exact year and zero otherwise.
+- Daily score history is local to the browser. Show today's score, yesterday's score, a rolling seven-calendar-day average and current streak. Provide spoiler-free share text through native share or clipboard when available. No cookies, account, backend, cross-device sync or online leaderboard are required.
