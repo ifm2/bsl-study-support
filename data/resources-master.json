@@ -1572,9 +1572,9 @@
       "category": "practice",
       "description": "A Deaf and hard of hearing friendly card game intended to help bring more British Sign Language games into society.",
       "bestFor": "Play a physical BSL card game.",
-      "image": "",
-      "imageAlt": "",
-      "imageSource": "",
+      "image": "images/resources/hands-down-user-thumbnail.jpg",
+      "imageAlt": "Hands Down game cover with four illustrated hands and colourful shapes.",
+      "imageSource": "https://www.listeninsilentmode.co.uk/shop/p/hands-down",
       "links": [
         {
           "label": "View Hands Down",
@@ -1597,14 +1597,14 @@
       "featuredDescription": "",
       "sortOrder": 10,
       "lastVerified": "2026-12-29",
-      "editorialNotes": "",
+      "editorialNotes": "Thumbnail supplied by the website owner; reuse rights have not been independently confirmed.",
       "status": "published",
       "imageFit": "cover",
       "featuredImage": "",
       "featuredImageAlt": "",
       "featuredImageSource": "",
       "featuredImageFit": "contain",
-      "imageReview": false
+      "imageReview": true
     },
     {
       "id": "the-sign-off",
@@ -1612,9 +1612,9 @@
       "category": "practice",
       "description": "Roll the dice, match the handshape and race to sign as many words as possible before the timer runs out.",
       "bestFor": "Practise signing words in a timed game.",
-      "image": "",
-      "imageAlt": "",
-      "imageSource": "",
+      "image": "images/resources/the-sign-off-user-thumbnail.jpg",
+      "imageAlt": "Dice featuring three BSL handshape symbols, photographed on a pink surface.",
+      "imageSource": "https://www.listeninsilentmode.co.uk/shop/p/the-sign-off-1",
       "links": [
         {
           "label": "View The Sign-off",
@@ -1637,14 +1637,14 @@
       "featuredDescription": "",
       "sortOrder": 11,
       "lastVerified": "2026-12-29",
-      "editorialNotes": "",
+      "editorialNotes": "Thumbnail supplied by the website owner; reuse rights have not been independently confirmed.",
       "status": "published",
       "imageFit": "cover",
       "featuredImage": "",
       "featuredImageAlt": "",
       "featuredImageSource": "",
       "featuredImageFit": "contain",
-      "imageReview": false
+      "imageReview": true
     },
     {
       "id": "whos-who-bsl-guessing-game",
@@ -1652,9 +1652,9 @@
       "category": "practice",
       "description": "A physical BSL guessing game listed by CotswoldSigning on Etsy.",
       "bestFor": "Try a BSL themed guessing game.",
-      "image": "",
-      "imageAlt": "",
-      "imageSource": "",
+      "image": "images/resources/whos-who-user-thumbnail.jpg",
+      "imageAlt": "Who’s Who game board showing illustrated character cards in red frames.",
+      "imageSource": "https://www.etsy.com/uk/listing/4299608288/whos-who-bsl-guessing-game",
       "links": [
         {
           "label": "View Who's Who? on Etsy",
@@ -1677,14 +1677,14 @@
       "featuredDescription": "",
       "sortOrder": 12,
       "lastVerified": "2026-12-29",
-      "editorialNotes": "",
+      "editorialNotes": "Thumbnail supplied by the website owner; reuse rights have not been independently confirmed.",
       "status": "published",
       "imageFit": "cover",
       "featuredImage": "",
       "featuredImageAlt": "",
       "featuredImageSource": "",
       "featuredImageFit": "contain",
-      "imageReview": false
+      "imageReview": true
     }
   ],
   "featuredOrder": [
