@@ -1865,6 +1865,47 @@
       "featuredImageSource": "",
       "featuredImageFit": "contain",
       "imageReview": true
+    },
+    {
+      "id": "uk-deaf-events-calendar",
+      "name": "Annual Deaf Events across the UK",
+      "category": "community",
+      "description": "Explore recurring Deaf and BSL community events across the UK, grouped by month with links to organiser information and past editions.",
+      "bestFor": "Discover Deaf community events and plan ahead.",
+      "image": "",
+      "imageAlt": "",
+      "links": [
+        {
+          "label": "Explore the events calendar",
+          "platform": "website",
+          "url": "https://ifm2.github.io/bsl-study-support/deaf-events.html"
+        }
+      ],
+      "pricing": "free",
+      "pricingNote": "",
+      "levels": [],
+      "tags": [
+        "events",
+        "calendar",
+        "community"
+      ],
+      "deafLed": "unknown",
+      "deafTaught": "unknown",
+      "featured": false,
+      "featuredOrder": 0,
+      "featuredLabel": "",
+      "featuredDescription": "",
+      "sortOrder": 6,
+      "lastVerified": "2026-12-29",
+      "editorialNotes": "Calendar includes tentative entries where event cadence or timing varies; recheck organiser links before the yearly schedule is updated.",
+      "status": "published",
+      "imageSource": "",
+      "imageFit": "contain",
+      "featuredImage": "",
+      "featuredImageAlt": "",
+      "featuredImageSource": "",
+      "featuredImageFit": "contain",
+      "imageReview": false
     }
   ],
   "featuredOrder": [
