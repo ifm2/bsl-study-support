@@ -103,3 +103,8 @@ The current UI has two entry points: Daily Challenge and Custom Challenge. Daily
 ## Timeline interaction update
 
 Use a four-button compact placement row (`<<`, `<`, `>`, `>>`), put years above card titles, and allow unlimited timeline retries without revealing the answer. Deduct 0.2 of the card's one point for each incorrect attempt, clamp at zero, and offer Skip after the first miss for zero points. Check retry, skip, feedback, fractional daily totals and responsive controls in the browser flow test. The landing page reports the card count in its single beta notice instead of a separate readiness block.
+
+
+## Setup refinements
+
+Daily hides its display settings behind an accessible top-right cog. Custom has six direct-launch theme buttons and a Quick Launch date-period checklist defaulting to the 1900s and 2000s. Full customisation uses a clamped dual-handle inclusive year range. Browser tests verify period defaults/exclusivity, date-range filtering, mode-specific display-settings visibility and each theme shortcut surface.

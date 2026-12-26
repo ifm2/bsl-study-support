@@ -603,3 +603,13 @@ This section supersedes conflicting game-mode and daily-settings details above f
 - In Daily and Custom timeline play, an incorrect placement keeps the same candidate active and gives feedback without revealing the correct position, year, or a hint. Allow unlimited retries. Each incorrect attempt reduces that card's possible score by 0.2 points, to a minimum of zero. A correct placement on the first attempt earns 1 point. After the first incorrect attempt, show a Skip control; skipping reveals the event's correct timeline position and awards 0 points.
 - Final timeline results report placement points out of the number of challenge cards and the number of cards ultimately placed. Daily local score history and sharing use the fractional score out of five.
 - Remove the separate landing readiness card-count message. Include the live count in the single beta notice, for example: “Deaf History Challenge is currently in beta. Currently 92 cards are available, but historical content is undergoing review and card illustrations are temporary.”
+
+
+## 21. Challenge setup refinements
+
+- In Daily Challenge, collapse Display settings by default behind a cog button at the top right. The cog expands/collapses the existing accessible settings panel. Custom Challenge keeps its display settings available.
+- Label the timeline “Timeline (Past -> Present)”.
+- Quick Launch has six theme buttons: Education and Activism; Sports and People; Language and Rights; Technology and Education; Arts and Media; Community and Organisations. Remove the other theme dropdown, launch button and helper sentence. Each theme button launches with the chosen card count, Hard Mode state and Quick Launch date filters.
+- Quick Launch has date period checkboxes for All Time, Pre 1800s, 1800s, 1900s and 2000s. All Time is exclusive with the individual periods. Default to 1900s and 2000s.
+- Full customisation uses an accessible two-handle year range slider with inclusive start/end years, alongside the existing tags, difficulty, count and Hard Mode settings. Its initial range covers the complete eligible card dataset.
+- Label exact-year input as “Hard Mode (Must enter exact year)”.
