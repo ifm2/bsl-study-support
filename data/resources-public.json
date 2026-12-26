@@ -10,8 +10,8 @@
   "categories": [
     {
       "id": "dictionaries",
-      "name": "Dictionaries",
-      "description": "Look up unfamiliar signs, explore vocabulary and discover regional variations.",
+      "name": "Dictionaries (English to Sign)",
+      "description": "Look up English words and learn how to sign them in British Sign Language.",
       "icon": "📖",
       "sortOrder": 1
     },
@@ -20,42 +20,49 @@
       "name": "Apps & Online Courses",
       "description": "Develop your BSL skills through structured lessons and independent learning.",
       "icon": "🌱",
-      "sortOrder": 3
+      "sortOrder": 4
     },
     {
       "id": "practice",
       "name": "Games",
       "description": "Build confidence through interactive games, quizzes and practical exercises.",
       "icon": "🎯",
-      "sortOrder": 2
+      "sortOrder": 3
     },
     {
       "id": "learn-bsl",
       "name": "Social Media – Learn BSL",
       "description": "Discover accounts that actively teach BSL vocabulary, grammar and signing skills.",
       "icon": "🤟",
-      "sortOrder": 4
+      "sortOrder": 5
     },
     {
       "id": "everyday-bsl",
       "name": "Social Media – Everyday BSL",
       "description": "Discover Deaf creators using British Sign Language in everyday life.",
       "icon": "💬",
-      "sortOrder": 5
+      "sortOrder": 6
     },
     {
       "id": "watch",
       "name": "Watch",
       "description": "Develop receptive skills through entertainment, storytelling and natural BSL conversations.",
       "icon": "🎬",
-      "sortOrder": 6
+      "sortOrder": 7
     },
     {
       "id": "community",
       "name": "Deaf Culture & Community",
       "description": "Explore Deaf experiences, culture, news, events and ways to connect.",
       "icon": "🧡",
-      "sortOrder": 7
+      "sortOrder": 8
+    },
+    {
+      "id": "sign-dictionaries",
+      "name": "Dictionaries (Sign to English)",
+      "description": "Find English meanings from BSL signs and sign features.",
+      "icon": "🔎",
+      "sortOrder": 2
     }
   ],
   "resources": [
@@ -176,10 +183,10 @@
     },
     {
       "id": "bsl-signbank",
-      "name": "BSL SignBank",
-      "category": "dictionaries",
-      "description": "A research-based BSL dictionary for exploring vocabulary and regional variation.",
-      "bestFor": "Explore researched signs and regional variants.",
+      "name": "BSL SignBank: Search by Sign Features",
+      "category": "sign-dictionaries",
+      "description": "A free website for finding British Sign Language signs by sign features, including handshape and location.",
+      "bestFor": "Search for a BSL sign when you know how it is formed.",
       "image": "https://bslsignbank.ucl.ac.uk/static/images/bslsignbank.png",
       "imageAlt": "BSL SignBank logo",
       "links": [
@@ -189,13 +196,15 @@
           "url": "https://bslsignbank.ucl.ac.uk/"
         }
       ],
-      "pricing": "unknown",
+      "pricing": "free",
       "pricingNote": "",
       "levels": [],
       "tags": [
-        "dictionary",
-        "research",
-        "variations"
+        "Online",
+        "Free",
+        "sign features",
+        "handshape",
+        "location"
       ],
       "deafLed": "unknown",
       "deafTaught": "unknown",
@@ -1086,7 +1095,7 @@
         }
       ],
       "pricing": "paid",
-      "pricingNote": "Listed at £7.50; see the seller listing for current pricing.",
+      "pricingNote": "Listed at £7.50",
       "levels": [],
       "tags": [
         "Paid",
@@ -1123,7 +1132,7 @@
         }
       ],
       "pricing": "paid",
-      "pricingNote": "Listed at £10.50; see the seller listing for current pricing.",
+      "pricingNote": "Listed at £10.50",
       "levels": [],
       "tags": [
         "Paid",
@@ -1160,7 +1169,7 @@
         }
       ],
       "pricing": "paid",
-      "pricingNote": "Listed at £7.50; see the seller listing for current pricing.",
+      "pricingNote": "Listed at £7.50",
       "levels": [],
       "tags": [
         "Paid",
@@ -1197,7 +1206,7 @@
         }
       ],
       "pricing": "paid",
-      "pricingNote": "See the Etsy listing for current pricing.",
+      "pricingNote": "",
       "levels": [],
       "tags": [
         "Paid",
@@ -1234,7 +1243,7 @@
         }
       ],
       "pricing": "paid",
-      "pricingNote": "See the RNID listing for current pricing and availability.",
+      "pricingNote": "",
       "levels": [],
       "tags": [
         "Paid",
