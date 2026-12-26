@@ -609,7 +609,14 @@ This section supersedes conflicting game-mode and daily-settings details above f
 
 - In Daily Challenge, collapse Display settings by default behind a cog button at the top right. The cog expands/collapses the existing accessible settings panel. Custom Challenge keeps its display settings available.
 - Label the timeline “Timeline (Past -> Present)”.
-- Quick Launch has six theme buttons: Education and Activism; Sports and People; Language and Rights; Technology and Education; Arts and Media; Community and Organisations. Remove the other theme dropdown, launch button and helper sentence. Each theme button launches with the chosen card count, Hard Mode state and Quick Launch date filters.
-- Quick Launch has date period checkboxes for All Time, Pre 1800s, 1800s, 1900s and 2000s. All Time is exclusive with the individual periods. Default to 1900s and 2000s.
+- Quick Launch has six theme buttons: Education and Activism; Sports and People; Language and Rights; Technology and Education; Arts and Media; Community and Organisations. Remove the other theme dropdown, launch button and helper sentence. Each theme button launches with the chosen card count, Hard Mode state and Quick Launch year range.
+- Quick Launch and Full customisation both use an accessible dual-handle inclusive year range slider. Quick Launch starts at 1900 and ends at the latest eligible year, representing the 1900s and 2000s. Full customisation starts with the full eligible year range.
 - Full customisation uses an accessible two-handle year range slider with inclusive start/end years, alongside the existing tags, difficulty, count and Hard Mode settings. Its initial range covers the complete eligible card dataset.
 - Label exact-year input as “Hard Mode (Must enter exact year)”.
+
+
+## 22. Placement feedback and score sharing refinements
+
+- On an incorrect placement, keep the candidate visible with a red border and red cross. Add a short attempt summary at the bottom of the card that names the attempted relation to the adjacent timeline years (for example, “Not after 1680”). Moving the card returns the border to blue while retaining the summary. Correct placement removes the attempt summaries. Keep the status announcement short and do not reveal the answer.
+- Quick Launch and Full customisation both use dual-handle year-range sliders. Quick Launch defaults to 1900 through the latest eligible year; Full customisation defaults to the full eligible date range.
+- Daily score sharing provides spoiler-free text, native sharing where supported, WhatsApp, copy-to-clipboard, and a downloadable vertical PNG score card for manual upload to Instagram or TikTok. Do not claim or attempt direct posting to Instagram/TikTok from the static site.

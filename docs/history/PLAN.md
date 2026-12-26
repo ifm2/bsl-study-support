@@ -107,4 +107,9 @@ Use a four-button compact placement row (`<<`, `<`, `>`, `>>`), put years above 
 
 ## Setup refinements
 
-Daily hides its display settings behind an accessible top-right cog. Custom has six direct-launch theme buttons and a Quick Launch date-period checklist defaulting to the 1900s and 2000s. Full customisation uses a clamped dual-handle inclusive year range. Browser tests verify period defaults/exclusivity, date-range filtering, mode-specific display-settings visibility and each theme shortcut surface.
+Daily hides its display settings behind an accessible top-right cog. Custom has six direct-launch theme buttons and a Quick Launch dual-handle year slider defaulting to 1900 through the latest eligible year. Full customisation uses a clamped dual-handle inclusive year range. Browser tests verify Quick Launch and full custom date ranges, mode-specific display-settings visibility and each theme shortcut surface.
+
+
+## Feedback and sharing update
+
+Incorrect placement feedback is shown on the card: red when wrong, blue after moving again, with retained attempted-position notes until a correct placement. Daily sharing offers native share, WhatsApp, copyable spoiler-free text and a downloadable vertical PNG for manual social posting. Instagram and TikTok do not receive direct web posts from this static site.

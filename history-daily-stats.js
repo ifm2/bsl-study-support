@@ -60,7 +60,18 @@
   }
 
   function scoreLine(result) {
-    return result ? `${result.score}/${result.total}` : 'no result';
+    if (!result) return 'no result';
+    const score = Number(result.score);
+    return `${Number.isInteger(score) ? score : score.toFixed(1)}/${result.total}`;
+  }
+
+  function scoreBoard(result) {
+    if (!result) return '';
+    const total = Math.max(1, Math.min(10, Math.floor(Number(result.total) || 5)));
+    const score = Math.max(0, Math.min(total, Number(result.score) || 0));
+    const whole = Math.floor(score);
+    const partial = score - whole >= 0.05 && whole < total;
+    return '🟩'.repeat(whole) + (partial ? '🟨' : '') + '⬜'.repeat(Math.max(0, total - whole - (partial ? 1 : 0)));
   }
 
   function shareText(progress, dateKey, siteUrl) {
@@ -75,6 +86,7 @@
       'Deaf History Challenge · Daily Challenge',
       `Date: ${summary.date || String(dateKey || '')}`,
       `Today: ${scoreLine(today)}`,
+      scoreBoard(today) ? `Score board: ${scoreBoard(today)}` : '',
       `Yesterday: ${scoreLine(summary.yesterday)}`,
       `7-day average: ${weekly}`,
       `Current streak: ${summary.currentStreak} day${summary.currentStreak === 1 ? '' : 's'}`,
@@ -82,5 +94,27 @@
     ].filter(Boolean).join('\n');
   }
 
-  root.BSLHistoryDailyStats = Object.freeze({ summarize, shareText, shiftDateKey });
+  function whatsappUrl(progress, dateKey, siteUrl) {
+    return `https://wa.me/?text=${encodeURIComponent(shareText(progress, dateKey, siteUrl))}`;
+  }
+
+  function xmlEscape(value) {
+    return String(value ?? '').replace(/[&<>\"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', "'": '&apos;' }[character]));
+  }
+
+  function storySvg(progress, dateKey, siteUrl) {
+    const summary = summarize(progress, dateKey);
+    const result = summary.today;
+    const score = result ? scoreLine(result) : 'not played';
+    const average = summary.sevenDayAverage === null ? '—' : `${summary.sevenDayAverage.toFixed(1)}/${result?.total || 5}`;
+    const safeUrl = xmlEscape(String(siteUrl || DEFAULT_SITE_URL).trim());
+    const squares = scoreBoard(result);
+    const blocks = [...squares].map((square, index) => {
+      const colour = square === '🟩' ? '#27764f' : square === '🟨' ? '#d49a24' : '#e7eeeb';
+      return `<rect x="${120 + index * 176}" y="880" width="136" height="136" rx="24" fill="${colour}"/>`;
+    }).join('');
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920"><rect width="1080" height="1920" fill="#f3f7f5"/><rect x="48" y="48" width="984" height="1824" rx="48" fill="#fff" stroke="#cbded7" stroke-width="4"/><text x="96" y="210" fill="#173e4c" font-family="Arial, sans-serif" font-size="42" font-weight="700">DEAF HISTORY CHALLENGE</text><text x="96" y="310" fill="#167678" font-family="Arial, sans-serif" font-size="34">DAILY CHALLENGE · ${xmlEscape(summary.date || String(dateKey || ''))}</text><text x="96" y="610" fill="#173e4c" font-family="Arial, sans-serif" font-size="52" font-weight="700">TODAY’S SCORE</text><text x="96" y="770" fill="#167678" font-family="Arial, sans-serif" font-size="118" font-weight="800">${xmlEscape(score)}</text>${blocks}<text x="96" y="1160" fill="#31535a" font-family="Arial, sans-serif" font-size="38">7-day average: ${xmlEscape(average)}</text><text x="96" y="1240" fill="#31535a" font-family="Arial, sans-serif" font-size="38">Streak: ${summary.currentStreak} day${summary.currentStreak === 1 ? '' : 's'}</text><text x="96" y="1580" fill="#173e4c" font-family="Arial, sans-serif" font-size="30">Play today’s challenge:</text><text x="96" y="1640" fill="#167678" font-family="Arial, sans-serif" font-size="25">${safeUrl}</text><text x="96" y="1745" fill="#657b78" font-family="Arial, sans-serif" font-size="24">No card answers included · Share your result</text></svg>`;
+  }
+
+  root.BSLHistoryDailyStats = Object.freeze({ summarize, shareText, shiftDateKey, whatsappUrl, storySvg });
 })(typeof window !== 'undefined' ? window : globalThis);

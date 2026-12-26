@@ -15,7 +15,7 @@ const root=path.resolve(__dirname,'..');
  const origin=`http://127.0.0.1:${server.address().port}`;
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',headless:true,args:['--no-sandbox']});
  try{
-  const page=await browser.newPage({viewport:{width:390,height:844}}),errors=[],remote=[];
+  const page=await browser.newPage({viewport:{width:390,height:844},acceptDownloads:true}),errors=[],remote=[];
   page.on('pageerror',error=>errors.push(error.message));
   page.on('request',request=>{if(/^https?:/.test(request.url())&&new URL(request.url()).origin!==origin)remote.push(request.url());});
   await page.goto(`${origin}/history.html`);
@@ -48,14 +48,16 @@ const root=path.resolve(__dirname,'..');
     const wrongPosition=correct.position===0?1:0;
     for(let attempt=0;attempt<wrong;attempt++){
      await moveTo(wrongPosition);await page.click('#confirm-placement');
-     assert.match(await page.locator('#game-feedback').textContent(),/Try again/);
+     assert.match(await page.locator('#game-feedback').textContent(),/Incorrect placement/);
      assert.equal(await page.locator('#skip-placement').isVisible(),true);
+     assert.equal(await page.locator('.timeline-candidate .history-card-incorrect').count(),1,'the wrong card has a red outline');assert.equal(await page.locator('.history-card-incorrect').evaluate(node=>getComputedStyle(node).borderTopColor),'rgb(191, 52, 56)');assert.equal(await page.locator('.attempt-state-marker').textContent(),'✕');assert.equal(await page.locator('.attempt-history li').count(),attempt+1);assert.match(await page.locator('.attempt-history').textContent(),/Not (before|after|between) \d+/);
      assert.equal(await page.locator('.timeline-candidate .card-date').count(),0,'an incorrect attempt does not reveal a hint or year');
-     assert.equal(await page.locator('#next-card').count(),0,'an incorrect attempt leaves the card active');
+     assert.equal(await page.locator('#next-card').count(),0,'an incorrect attempt leaves the card active');if(attempt===0){const endpoint=await page.locator('[data-move="end"]').isEnabled()?'end':'start';await page.locator(`[data-move="${endpoint}"]`).click();assert.equal(await page.locator('.history-card-back-in-play').count(),1,'moving the card returns it to blue in-play state');assert.equal(await page.locator('.history-card-back-in-play').evaluate(node=>getComputedStyle(node).borderTopColor),'rgb(40, 123, 181)');assert.equal(await page.locator('.attempt-history li').count(),attempt+1,'the incorrect attempt remains visible after moving');}
     }
     if(skip){await page.click('#skip-placement');assert.equal(await page.locator('.timeline-item-skipped .timeline-year').count(),1);assert.equal(await page.locator('.timeline-item-skipped .timeline-year').evaluate(node=>node.compareDocumentPosition(node.closest('article').querySelector('strong'))&Node.DOCUMENT_POSITION_FOLLOWING?true:false),true,'the revealed year is above the title');await page.click('#next-card');return;}
    }
    await moveTo(correct.position);await page.click('#confirm-placement');
+   assert.equal(await page.locator('.timeline-completion-pair .attempt-history').count(),0,'attempt reminder disappears after a correct placement');
    assert.equal(await page.locator('.timeline-item-correct .timeline-year').count(),1);
    assert.equal(await page.locator('.timeline-completion-pair .history-image').count(),0);
    await page.click('#next-card');
@@ -64,12 +66,11 @@ const root=path.resolve(__dirname,'..');
   await page.locator('[data-mode="custom"]').click();
   assert.equal(await page.locator('#quick-card-count').inputValue(),'6');
   assert.equal(await page.locator('#quick-hard-mode').isChecked(),false);
-  assert.deepEqual(await page.locator('#quick-periods input:checked').evaluateAll(nodes=>nodes.map(node=>node.value)),['1900s','2000s']);
-  await page.check('#quick-periods input[value="all"]');assert.deepEqual(await page.locator('#quick-periods input:checked').evaluateAll(nodes=>nodes.map(node=>node.value)),['all']);await page.uncheck('#quick-periods input[value="all"]');await page.check('#quick-periods input[value="1900s"]');await page.check('#quick-periods input[value="2000s"]');
+  assert.equal(await page.locator('#quick-year-start-value').textContent(),'1900');assert.equal(await page.locator('#quick-year-end-value').textContent(),'2023');
   assert.equal(await page.locator('#quick-theme-group').count(),0);assert.deepEqual(await page.locator('[data-quick-theme]').allTextContents(),['Education and Activism','Sports and People','Language and Rights','Technology and Education','Arts and Media','Community and Organisations']);
   assert.doesNotMatch(await page.locator('#quick-launch-heading').locator('..').textContent(),/Start with six cards by default/);
   assert.ok((await page.locator('#quick-hard-mode').locator('..').textContent()).includes('Hard Mode (Must enter exact year)'));
-  const rangeExpected=await page.evaluate(()=>window.BSLHistoryGame.yearPrecisionCards(window.BSLHistoryData.loadCSV(window.BSL_HISTORY_CSV).eligible).filter(card=>Number(card.year)>=1900).length);await page.locator('#history-year-start').evaluate(node=>{node.value='1900';node.dispatchEvent(new Event('input',{bubbles:true}));});assert.equal(await page.locator('#history-year-start-value').textContent(),'1900');assert.match(await page.locator('#category-count').textContent(),new RegExp(`${rangeExpected} eligible year-precision cards`));
+  const rangeExpected=await page.evaluate(()=>window.BSLHistoryGame.yearPrecisionCards(window.BSLHistoryData.loadCSV(window.BSL_HISTORY_CSV).eligible).filter(card=>Number(card.year)>=1900).length);await page.locator('#history-year-start').evaluate(node=>{node.value='1900';node.dispatchEvent(new Event('input',{bubbles:true}));});assert.equal(await page.locator('#history-year-start-value').textContent(),'1900');assert.match(await page.locator('#category-count').textContent(),new RegExp(`${rangeExpected} eligible year-precision cards`));await page.locator('#quick-year-start').evaluate(node=>{node.value='2000';node.dispatchEvent(new Event('input',{bubbles:true}));});assert.equal(await page.locator('#quick-year-start-value').textContent(),'2000');assert.equal(await page.locator('#quick-year-range-fill').evaluate(node=>getComputedStyle(node).width!=='0px'),true);await page.locator('#quick-year-start').evaluate(node=>{node.value='1900';node.dispatchEvent(new Event('input',{bubbles:true}));});
   await page.locator('#history-year-start').evaluate(node=>{node.value=node.min;node.dispatchEvent(new Event('input',{bubbles:true}));});
   await page.locator('[data-quick-theme="education-activism"]').click();
   assert.equal(await page.locator('#display-settings-toggle').isHidden(),true);assert.equal(await page.locator('#game-display-settings').isVisible(),true,'Custom keeps display settings available');
@@ -87,9 +88,13 @@ const root=path.resolve(__dirname,'..');
   assert.equal(await page.locator('#share-daily-score').isVisible(),true);
   assert.match(await page.locator('#results-content').textContent(),/3\.6 of 5 placement points/);
   assert.match(await page.locator('#daily-summary').textContent(),/3\.6 \/ 5 today/);
+  await page.click('#share-daily-score');assert.equal(await page.locator('#daily-share-options').isVisible(),true);assert.match(await page.locator('#daily-share-preview').textContent(),/Score board:/);const whatsappUrl=new URL(await page.locator('#share-whatsapp').getAttribute('href'));assert.equal(whatsappUrl.origin,'https://wa.me');assert.match(whatsappUrl.searchParams.get('text'),/Score board:/);assert.match(await page.locator('#daily-share-options').textContent(),/upload it from that app/);
+  await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async text=>{window.__clipboardText=text;}}}));await page.click('#copy-daily-score');assert.match(await page.evaluate(()=>window.__clipboardText),/Deaf History Challenge/);
+  await page.evaluate(()=>Object.defineProperty(navigator,'share',{configurable:true,value:async data=>{window.__sharedData=data;}}));await page.click('#share-native-action');assert.match(await page.evaluate(()=>window.__sharedData.text),/Score board:/);
+  const storyDownload=page.waitForEvent('download');await page.click('#download-share-story');const storyFile=await storyDownload;assert.equal(storyFile.suggestedFilename(),'deaf-history-daily-score.png');
   assert.deepEqual(remote,[]);
   for(const width of [320,390,768,1280]){await page.setViewportSize({width,height:844});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,`horizontal overflow at ${width}px`);}
   assert.deepEqual(errors,[]);
-  console.log('PASS: compact timeline controls, reveal-year hierarchy, retry and skip scoring, fixed Daily, Custom Hard mode, beta notice and responsive layout.');
+  console.log('PASS: dual date ranges, visible retry feedback, score sharing, fixed Daily, Custom Hard mode and responsive layout.');
  }finally{await browser.close();server.close();}
 })().catch(error=>{console.error(error);process.exit(1);});

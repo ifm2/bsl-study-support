@@ -42,3 +42,23 @@ assert.doesNotMatch(text, /Paddy|DH\d{3}/, 'share text contains no card titles o
 
 assert.match(stats.shareText({}, '2026-01-01'), /Yesterday: no result/);
 console.log('PASS local daily score summaries, date boundaries, weekly averages, streak and spoiler-free share text');
+
+const retryProgress = {
+  currentDailyStreak: 3,
+  dailyResults: {
+    '2026-01-03': { score: 3.6, correct: 4, total: 5, completedAt: '2026-01-03T10:00:00.000Z' }
+  }
+};
+const retryText = stats.shareText(retryProgress, '2026-01-03', 'https://example.test/history.html');
+assert.match(retryText, /Today: 3\.6\/5/);
+assert.match(retryText, /Score board: 🟩🟩🟩🟨⬜/);
+assert.doesNotMatch(retryText, /Paddy|DH\d{3}/, 'the Wordle-style score board contains no answers');
+const whatsapp = new URL(stats.whatsappUrl(retryProgress, '2026-01-03', 'https://example.test/history.html'));
+assert.equal(whatsapp.origin, 'https://wa.me');
+assert.equal(whatsapp.searchParams.get('text'), retryText, 'WhatsApp shares the same spoiler-free text');
+const story = stats.storySvg(retryProgress, '2026-01-03', 'https://example.test/history?a=1&b=2');
+assert.match(story, /width="1080" height="1920"/);
+assert.match(story, /3\.6\/5/);
+assert.match(story, /&amp;b=2/, 'story text escapes the public URL for SVG');
+assert.doesNotMatch(story, /Paddy|DH\d{3}/, 'downloadable story art contains no card details');
+console.log('PASS WhatsApp share URL, spoiler-free score board and vertical story SVG');
