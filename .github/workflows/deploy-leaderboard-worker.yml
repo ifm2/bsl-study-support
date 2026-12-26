@@ -1,0 +1,68 @@
+name: Deploy Daily Challenge leaderboard
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-challenge-leaderboard-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Apply D1 migrations and deploy Worker
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Wrangler
+        run: npm install --global wrangler@4
+
+      - name: Prepare temporary Wrangler config
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_D1_DATABASE_ID: ${{ vars.CLOUDFLARE_D1_DATABASE_ID }}
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const path = 'leaderboard-worker/wrangler.toml';
+          const target = 'leaderboard-worker/wrangler.ci.toml';
+          const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
+          const databaseId = process.env.CLOUDFLARE_D1_DATABASE_ID;
+          if (!accountId || !databaseId) {
+            throw new Error('Set the CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_D1_DATABASE_ID Actions variables first.');
+          }
+          if (!/^[a-f0-9]{32}$/i.test(accountId)) {
+            throw new Error('CLOUDFLARE_ACCOUNT_ID must be the 32-character account ID from Cloudflare.');
+          }
+          if (!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(databaseId)) {
+            throw new Error('CLOUDFLARE_D1_DATABASE_ID must be the database UUID shown in Cloudflare.');
+          }
+          let config = fs.readFileSync(path, 'utf8');
+          if (!config.includes('database_id = "REPLACE_WITH_D1_DATABASE_ID"')) {
+            throw new Error('The Wrangler config no longer has the expected D1 ID placeholder.');
+          }
+          config = config.replace('main = "src/index.js"', `main = "src/index.js"\naccount_id = "${accountId}"`);
+          config = config.replace('database_id = "REPLACE_WITH_D1_DATABASE_ID"', `database_id = "${databaseId}"`);
+          fs.writeFileSync(target, config);
+          NODE
+
+      - name: Apply D1 migrations
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: wrangler d1 migrations apply bsl-daily-leaderboard --remote --config leaderboard-worker/wrangler.ci.toml
+
+      - name: Deploy Worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: wrangler deploy --config leaderboard-worker/wrangler.ci.toml
