@@ -98,3 +98,8 @@ Historical content verification, source citations, original image rights, and fi
 ## Current challenge flow update
 
 The current UI has two entry points: Daily Challenge and Custom Challenge. Daily is a fixed deterministic six-card deck per Europe/London date with no settings. Custom combines the former Solo timeline and Guess the Year into one builder: quick theme launches and full tag/difficulty/count customisation, with exact-year Hard mode disabled by default. Daily score summaries and spoiler-free sharing use browser localStorage and Web Share/clipboard where supported. There is no cookie or backend persistence. The daily stats helper and game/UI tests cover these behaviors.
+
+
+## Timeline interaction update
+
+Use a four-button compact placement row (`<<`, `<`, `>`, `>>`), put years above card titles, and allow unlimited timeline retries without revealing the answer. Deduct 0.2 of the card's one point for each incorrect attempt, clamp at zero, and offer Skip after the first miss for zero points. Check retry, skip, feedback, fractional daily totals and responsive controls in the browser flow test. The landing page reports the card count in its single beta notice instead of a separate readiness block.
