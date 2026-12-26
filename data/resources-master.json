@@ -1823,6 +1823,48 @@
       "featuredImageSource": "",
       "featuredImageFit": "contain",
       "imageReview": false
+    },
+    {
+      "id": "signbank-bsl-signs-quiz",
+      "name": "BSL SignBank Quiz",
+      "category": "practice",
+      "description": "Test yourself on BSL signs for colours, numbers, countries and UK place names.",
+      "bestFor": "Practise recognising BSL signs with a quick quiz.",
+      "image": "images/resources/signbank-bsl-signs-quiz.jpg",
+      "imageAlt": "Illustrated BSL quiz interface with a woman signing in a video frame and answer choices below.",
+      "imageSource": "Original generated thumbnail based on the quiz screenshot supplied by the website owner.",
+      "links": [
+        {
+          "label": "Play the BSL SignBank Quiz",
+          "platform": "website",
+          "url": "https://bslsignbank.ucl.ac.uk/quiz/"
+        }
+      ],
+      "pricing": "free",
+      "pricingNote": "",
+      "levels": [],
+      "tags": [
+        "Online",
+        "Free",
+        "quiz",
+        "sign recognition"
+      ],
+      "deafLed": "unknown",
+      "deafTaught": "unknown",
+      "featured": false,
+      "featuredOrder": 0,
+      "featuredLabel": "",
+      "featuredDescription": "",
+      "sortOrder": 0,
+      "lastVerified": "2026-12-03",
+      "editorialNotes": "Thumbnail is an original generated interpretation of a screenshot supplied by the website owner; it is not a direct copy of the quiz interface or its video still.",
+      "status": "published",
+      "imageFit": "cover",
+      "featuredImage": "",
+      "featuredImageAlt": "",
+      "featuredImageSource": "",
+      "featuredImageFit": "contain",
+      "imageReview": true
     }
   ],
   "featuredOrder": [
