@@ -57,3 +57,9 @@
 .resources-page .resources-footer{display:block;margin:28px 0;padding-top:14px;border-top:1px solid #dce5e7;color:#52666d;font-size:13px}
 .resources-page .resources-footer p{margin:0 0 14px}
 @media(max-width:640px){.resources-page .resources-main{padding-top:14px}.resources-page .section-heading h2{font-size:21px}.resources-page .featured-track{grid-auto-columns:minmax(220px,78vw);gap:12px}.resources-page .resource-filters{display:block}.resources-page .free-filter{margin-top:8px}.resources-page .resource-grid{grid-template-columns:1fr}.resources-page .library-title{align-items:flex-start;flex-direction:column;gap:9px}.resources-page .resource-search{width:100%}.resources-page .resource-search input{flex:1;max-width:none}.resources-page .resource-group{margin:17px 0 20px}}
+
+/* Give product photography enough space to read as a thumbnail on all screen sizes. */
+.resources-page .resource-grid .resource-card{grid-template-columns:96px minmax(0,1fr);gap:0;padding:13px}
+.resources-page .resource-grid .resource-art{width:82px;height:82px;min-height:82px;margin:1px 14px 0 0;padding:0;border-radius:12px}
+.resources-page .resource-grid .resource-art img{object-fit:cover}
+@media(max-width:640px){.resources-page .resource-grid .resource-card{grid-template-columns:96px minmax(0,1fr)}.resources-page .resource-grid .resource-art{width:82px;height:82px;min-height:82px}}

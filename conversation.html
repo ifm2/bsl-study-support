@@ -12,7 +12,7 @@
  <link rel="icon" href="assets/brand/bsl-logo-204.png" type="image/png" sizes="204x204">
  <title>Conversation · BSL Study Support</title>
  <link rel="stylesheet" href="style.css?v=conversation-beta-1">
- <link rel="stylesheet" href="conversation.css?v=conversation-beta-1">
+ <link rel="stylesheet" href="conversation.css?v=conversation-lesson-controls-2">
 </head>
 <body class="conversation-page">
  <header class="site-header"><div class="wrap site-header-inner"><a class="brand-lockup" href="index.html" aria-label="BSL Study Support home"><img class="brand-icon" src="assets/brand/bsl-logo-204.png" alt=""><span class="brand-name">BSL Study Support</span></a><nav class="primary-nav" aria-label="Main navigation"><a class="primary-nav-link" href="index.html" aria-label="Study" title="Study"><span aria-hidden="true">📖</span><span class="nav-label-full">Study</span><span class="nav-label-short" aria-hidden="true">Study</span></a><a class="primary-nav-link active" href="conversation.html" aria-label="Conversation" title="Conversation" aria-current="page"><span aria-hidden="true">💬</span><span class="nav-label-full">Conversation</span><span class="nav-label-short" aria-hidden="true">Chat</span></a><a class="primary-nav-link" href="resources.html" aria-label="Resources" title="Resources"><svg class="primary-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h4v14H4zM10 5h4v14h-4zM16 5l4 14"/><path d="M3 19h13"/></svg><span class="nav-label-full">Resources</span><span class="nav-label-short" aria-hidden="true">Tools</span></a><a class="primary-nav-link" href="history.html" aria-label="History" title="History"><span aria-hidden="true">⌛</span><span class="nav-label-full">History</span><span class="nav-label-short" aria-hidden="true">Dates</span></a></nav></div></header>
@@ -23,7 +23,7 @@
    <p class="conversation-beta-note">Beta: the same Level 1 skill set is used for Levels 1–4 for now. The skills will be updated to match the Signature specification.</p>
   </section>
   <section class="bingo-panel" aria-labelledby="bingo-heading">
-   <div class="bingo-toolbar"><div><h2 id="bingo-heading">Level 1 Bingo</h2><p id="bingo-progress" class="bingo-progress" role="status" aria-live="polite">0 of 25 squares complete.</p></div><div class="bingo-session-tools"><div class="session-readouts"><p id="conversation-timer" class="conversation-timer" role="timer" aria-label="Elapsed conversation time">00:00</p><div class="timer-controls" role="group" aria-label="Timer controls"><button id="timer-pause" type="button">Pause</button><button id="timer-resume" type="button" disabled>Resume</button><button id="timer-hide" type="button">Hide</button></div><p id="bingo-score" class="bingo-score">Score: 0</p></div><button id="new-bingo-card" class="new-bingo-card" type="button">New card</button></div></div>
+   <div class="bingo-toolbar"><div><h2 id="bingo-heading">Level 1 Bingo</h2><p id="bingo-progress" class="bingo-progress" role="status" aria-live="polite">0 squares complete.</p><label class="conversation-lesson">Level 1 lesson<select id="conversation-lesson" aria-label="Filter bingo skills by Level 1 lesson"></select></label></div><div class="bingo-session-tools"><div class="session-readouts"><p id="conversation-timer" class="conversation-timer" role="timer" aria-label="Elapsed conversation time">00:00</p><div class="timer-controls" role="group" aria-label="Timer controls"><button id="timer-toggle" type="button" aria-label="Pause conversation timer" title="Pause">Ⅱ</button><button id="timer-hide" type="button">Hide</button></div><p id="bingo-score" class="bingo-score">Score: 0</p></div><button id="new-bingo-card" class="new-bingo-card" type="button">New card</button></div></div>
    <div id="bingo-grid" class="bingo-grid" role="group" aria-label="Randomized conversation skills bingo card"></div>
    <p class="bingo-rule">Bingo is five completed squares in a row, column or diagonal. The Questions square is complete when all six question words are checked.</p>
    <p class="score-rule">Scoring: 10 points per skill, 10 points per extra use, 50 points per Bingo line and 100 points for Full House.</p>
@@ -40,10 +40,9 @@
   </section>
   <div id="game-toast" class="game-toast" role="status" aria-live="polite" aria-atomic="true" hidden></div>
   <div id="confetti-layer" class="confetti-layer" aria-hidden="true"></div>
-  <dialog id="question-dialog" class="question-dialog" aria-labelledby="question-dialog-title"><form method="dialog"><h2 id="question-dialog-title">Which question words did you use?</h2><p>Tick each question word that came up in your conversation.</p><div id="question-options" class="question-options"></div><button class="question-done" value="done">Done</button></form></dialog>
   <dialog id="session-summary" class="session-summary" aria-labelledby="summary-title"><form method="dialog"><p class="summary-kicker">Conversation complete</p><h2 id="summary-title">Full House!</h2><p id="summary-score" class="summary-score"></p><h3>Your milestones</h3><ul id="summary-milestones" class="summary-milestones"></ul><h3>Skill use</h3><dl id="summary-counts" class="summary-counts"></dl><h3>Conversation timeline</h3><ol id="summary-events" class="summary-events"></ol><button class="question-done" value="done">Close summary</button></form></dialog>
   <footer class="site-footer"><p>Comments, feedback or have a suggestion for a resource: <a href="https://ifm2.github.io/bsl-study-support/#feedback-email">email me</a></p><div class="support-link"><a href="https://ko-fi.com/S6S24KS6O" target="_blank" rel="noopener noreferrer"><img height="36" style="border:0;height:36px;" src="https://storage.ko-fi.com/cdn/kofi6.png?v=6" alt="Buy Me a Coffee at ko-fi.com"></a></div><p class="copyright-notice">Copyright © 2026 ifm2.</p></footer>
  </main>
- <script src="conversation.js?v=conversation-beta-1"></script>
+ <script src="conversation.js?v=conversation-lesson-controls-2"></script>
 </body>
 </html>
