@@ -1306,6 +1306,45 @@
       "featuredImageAlt": "",
       "featuredImageSource": "",
       "featuredImageFit": "contain"
+    },
+    {
+      "id": "bsl-signbank-english",
+      "name": "BSL SignBank: Search using English",
+      "category": "dictionaries",
+      "description": "A free website for looking up British Sign Language signs. Use the “Search using English” toolbar to search for an English word and find its BSL sign.",
+      "bestFor": "Look up an English word and find the corresponding BSL sign.",
+      "image": "https://bslsignbank.ucl.ac.uk/static/images/bslsignbank.png",
+      "imageAlt": "BSL SignBank logo",
+      "links": [
+        {
+          "label": "Search using English on BSL SignBank",
+          "platform": "website",
+          "url": "https://bslsignbank.ucl.ac.uk/"
+        }
+      ],
+      "pricing": "free",
+      "pricingNote": "",
+      "levels": [],
+      "tags": [
+        "Online",
+        "Free",
+        "English to sign",
+        "dictionary"
+      ],
+      "deafLed": "unknown",
+      "deafTaught": "unknown",
+      "featured": false,
+      "featuredOrder": 0,
+      "featuredLabel": "",
+      "featuredDescription": "",
+      "sortOrder": 2,
+      "lastVerified": "2026-12-03",
+      "imageSource": "https://bslsignbank.ucl.ac.uk/static/images/bslsignbank.png",
+      "imageFit": "contain",
+      "featuredImage": "",
+      "featuredImageAlt": "",
+      "featuredImageSource": "",
+      "featuredImageFit": "contain"
     }
   ],
   "featuredOrder": [
