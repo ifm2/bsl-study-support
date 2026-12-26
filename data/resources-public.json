@@ -1262,6 +1262,50 @@
       "featuredImageAlt": "",
       "featuredImageSource": "",
       "featuredImageFit": "contain"
+    },
+    {
+      "id": "dictionary-bsl-english",
+      "name": "Dictionary of British Sign Language/English",
+      "category": "sign-dictionaries",
+      "description": "Published in 1992 and edited by David Brien, this 1,084-page book is the only full British Sign Language–English dictionary published. Some signs are outdated, but it remains a useful reference.",
+      "bestFor": "Look up English meanings for BSL signs in a comprehensive printed reference.",
+      "image": "images/resources/dictionary-bsl-english-cover.jpg",
+      "imageAlt": "Black and white cover of Dictionary of British Sign Language/English, showing a person signing.",
+      "imageSource": "Open Library cover image for ISBN 0571143466 (https://covers.openlibrary.org/b/isbn/0571143466-L.jpg).",
+      "links": [
+        {
+          "label": "View on Amazon",
+          "platform": "website",
+          "url": "https://www.amazon.co.uk/dp/0571143466"
+        },
+        {
+          "label": "Edition details on Open Library",
+          "platform": "website",
+          "url": "https://openlibrary.org/books/OL1315142M"
+        }
+      ],
+      "pricing": "paid",
+      "pricingNote": "Second-hand copies are often available for under £10; prices vary.",
+      "levels": [],
+      "tags": [
+        "Paid",
+        "Physical",
+        "Book",
+        "Sign to English"
+      ],
+      "deafLed": "unknown",
+      "deafTaught": "unknown",
+      "featured": false,
+      "featuredOrder": 0,
+      "featuredLabel": "",
+      "featuredDescription": "",
+      "sortOrder": 2,
+      "lastVerified": "2026-12-29",
+      "imageFit": "cover",
+      "featuredImage": "",
+      "featuredImageAlt": "",
+      "featuredImageSource": "",
+      "featuredImageFit": "contain"
     }
   ],
   "featuredOrder": [
