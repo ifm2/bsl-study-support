@@ -1907,6 +1907,47 @@
       "featuredImageFit": "contain",
       "imageReview": false,
       "icon": "🗓️"
+    },
+    {
+      "id": "deaf-mosaic",
+      "name": "Deaf Mosaic",
+      "category": "community",
+      "description": "Explore portraits and first-person stories about Deaf people, their lives and experiences.",
+      "bestFor": "Discover Deaf people’s stories and experiences.",
+      "image": "",
+      "imageAlt": "",
+      "links": [
+        {
+          "label": "Explore Deaf Mosaic",
+          "platform": "website",
+          "url": "https://deaf-mosaic.com/"
+        }
+      ],
+      "pricing": "free",
+      "pricingNote": "",
+      "levels": [],
+      "tags": [
+        "deaf culture",
+        "stories",
+        "community"
+      ],
+      "deafLed": "unknown",
+      "deafTaught": "unknown",
+      "featured": false,
+      "featuredOrder": 0,
+      "featuredLabel": "",
+      "featuredDescription": "",
+      "sortOrder": 7,
+      "lastVerified": "2026-12-29",
+      "editorialNotes": "Gallery review found no portrait reuse licence. Link to profiles and stories; do not copy or hotlink gallery photographs without permission.",
+      "status": "published",
+      "imageSource": "",
+      "imageFit": "contain",
+      "featuredImage": "",
+      "featuredImageAlt": "",
+      "featuredImageSource": "",
+      "featuredImageFit": "contain",
+      "imageReview": false
     }
   ],
   "featuredOrder": [
