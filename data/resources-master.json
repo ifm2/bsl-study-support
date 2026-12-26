@@ -1685,6 +1685,46 @@
       "featuredImageSource": "",
       "featuredImageFit": "contain",
       "imageReview": true
+    },
+    {
+      "id": "rnid-christmas-dinner-game",
+      "name": "RNID Christmas Dinner Game",
+      "category": "practice",
+      "description": "A deaf aware festive game to help break down barriers around the Christmas dinner table.",
+      "bestFor": "Bring conversation and accessibility into a festive dinner.",
+      "image": "images/resources/rnid-christmas-dinner-game.jpg",
+      "imageAlt": "Illustrated Christmas dinner table with signing hands, festive food, crackers and conversation cards.",
+      "imageSource": "Original illustration generated for BSL Study Support.",
+      "links": [
+        {
+          "label": "View the game on RNID",
+          "platform": "website",
+          "url": "https://rnid.org.uk/rnid-christmas-dinner-game"
+        }
+      ],
+      "pricing": "paid",
+      "pricingNote": "See the RNID listing for current pricing and availability.",
+      "levels": [],
+      "tags": [
+        "Paid",
+        "Physical"
+      ],
+      "deafLed": "unknown",
+      "deafTaught": "unknown",
+      "featured": false,
+      "featuredOrder": 0,
+      "featuredLabel": "",
+      "featuredDescription": "",
+      "sortOrder": 13,
+      "lastVerified": "2026-12-29",
+      "editorialNotes": "Original generated illustration; it is not RNID product artwork.",
+      "status": "published",
+      "imageFit": "cover",
+      "featuredImage": "",
+      "featuredImageAlt": "",
+      "featuredImageSource": "",
+      "featuredImageFit": "contain",
+      "imageReview": true
     }
   ],
   "featuredOrder": [
