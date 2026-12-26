@@ -649,8 +649,8 @@
       "category": "community",
       "description": "Explore Deaf filmmaking, arts, media and creativity.",
       "bestFor": "Discover Deaf arts and filmmaking.",
-      "image": "",
-      "imageAlt": "",
+      "image": "images/resources/deaffest-thumbnail.png",
+      "imageAlt": "Two white line-art hand illustrations on a black background, inside a teal border.",
       "links": [
         {
           "label": "Visit website",
@@ -674,8 +674,8 @@
       "featuredDescription": "",
       "sortOrder": 1,
       "lastVerified": "2026-12-03",
-      "imageSource": "",
-      "imageFit": "contain",
+      "imageSource": "User-provided illustration, adapted as a square thumbnail.",
+      "imageFit": "cover",
       "featuredImage": "",
       "featuredImageAlt": "",
       "featuredImageSource": "",
@@ -1421,7 +1421,8 @@
       "featuredImage": "",
       "featuredImageAlt": "",
       "featuredImageSource": "",
-      "featuredImageFit": "contain"
+      "featuredImageFit": "contain",
+      "icon": "🗓️"
     }
   ],
   "featuredOrder": [
