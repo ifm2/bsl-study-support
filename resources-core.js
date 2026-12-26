@@ -17,6 +17,7 @@
   if(resource.pricing && resource.pricing!=='unknown'){const price=resource.pricing==='free'?'Free':resource.pricing==='freemium'?'Free + paid':resource.pricing==='paid'?'Paid':'Pricing varies';const badge=addText(details,'span','price-badge price-'+resource.pricing,price);badge.title=resource.pricingNote||price}
   if(resource.pricingNote && resource.pricing!=='unknown' && resource.pricing!=='free')addText(details,'span','pricing-note',resource.pricingNote);
 
+  if(Array.isArray(resource.tags)&&resource.tags.length){const tagList=document.createElement('ul');tagList.className='resource-tags';tagList.setAttribute('aria-label','Tags');for(const tag of resource.tags)addText(tagList,'li','',tag);details.append(tagList)}
   if(details.childNodes.length)body.append(details);
   const links=document.createElement('div');links.className='resource-links';
   for(const item of resource.links||[]){const href=safeUrl(item.url);if(!href)continue;const a=addText(links,'a','resource-link',item.label||'Visit website');a.href=href;a.target='_blank';a.rel='noopener noreferrer';}

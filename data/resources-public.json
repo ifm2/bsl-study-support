@@ -382,7 +382,9 @@
       "tags": [
         "fingerspelling",
         "quiz",
-        "game"
+        "game",
+        "Online",
+        "Free"
       ],
       "deafLed": "unknown",
       "deafTaught": "unknown",
@@ -888,7 +890,9 @@
       "tags": [
         "wordle",
         "daily puzzle",
-        "vocabulary"
+        "vocabulary",
+        "Online",
+        "Free"
       ],
       "category": "practice",
       "pricing": "free",
@@ -925,7 +929,9 @@
       ],
       "tags": [
         "fingerspelling",
-        "arcade game"
+        "arcade game",
+        "Online",
+        "Free"
       ],
       "category": "practice",
       "pricing": "free",
@@ -962,7 +968,9 @@
       ],
       "tags": [
         "memory game",
-        "sign recognition"
+        "sign recognition",
+        "Online",
+        "Free"
       ],
       "category": "practice",
       "pricing": "free",
@@ -999,7 +1007,9 @@
       ],
       "tags": [
         "fingerspelling",
-        "maze game"
+        "maze game",
+        "Online",
+        "Free"
       ],
       "category": "practice",
       "pricing": "free",
@@ -1037,7 +1047,9 @@
       "tags": [
         "word puzzle",
         "daily puzzle",
-        "vocabulary"
+        "vocabulary",
+        "Online",
+        "Free"
       ],
       "category": "practice",
       "pricing": "free",
@@ -1051,6 +1063,154 @@
       "featuredDescription": "",
       "sortOrder": 8,
       "lastVerified": "2026-12-14",
+      "imageFit": "cover",
+      "featuredImage": "",
+      "featuredImageAlt": "",
+      "featuredImageSource": "",
+      "featuredImageFit": "contain"
+    },
+    {
+      "id": "signabble",
+      "name": "Signabble",
+      "category": "practice",
+      "description": "A fast-paced, hands-on signing game where players build British Sign Language signs by connecting handshape tiles. Place a tile, create a sign and score points.",
+      "bestFor": "Practise BSL signs with a hands-on tile game.",
+      "image": "https://static1.squarespace.com/static/6aa1570c0e393c48723b4535/6aa172b42485170484a6c2eb/6aad9579525e1c0cbfb12b69/1793880337847/IMG_0059.png?format=1500w",
+      "imageAlt": "Product photo of the Signabble BSL tile game",
+      "imageSource": "https://www.listeninsilentmode.co.uk/shop/p/signabble",
+      "links": [
+        {
+          "label": "View Signabble",
+          "platform": "website",
+          "url": "https://www.listeninsilentmode.co.uk/shop/p/signabble"
+        }
+      ],
+      "pricing": "paid",
+      "pricingNote": "Listed at £7.50; see the seller listing for current pricing.",
+      "levels": [],
+      "tags": [
+        "Paid",
+        "Physical"
+      ],
+      "deafLed": "unknown",
+      "deafTaught": "unknown",
+      "featured": false,
+      "featuredOrder": 0,
+      "featuredLabel": "",
+      "featuredDescription": "",
+      "sortOrder": 9,
+      "lastVerified": "2026-12-29",
+      "imageFit": "cover",
+      "featuredImage": "",
+      "featuredImageAlt": "",
+      "featuredImageSource": "",
+      "featuredImageFit": "contain"
+    },
+    {
+      "id": "hands-down",
+      "name": "Hands Down",
+      "category": "practice",
+      "description": "A Deaf and hard of hearing friendly card game intended to help bring more British Sign Language games into society.",
+      "bestFor": "Play a physical BSL card game.",
+      "image": "",
+      "imageAlt": "",
+      "imageSource": "",
+      "links": [
+        {
+          "label": "View Hands Down",
+          "platform": "website",
+          "url": "https://www.listeninsilentmode.co.uk/shop/p/hands-down"
+        }
+      ],
+      "pricing": "paid",
+      "pricingNote": "Listed at £10.50; see the seller listing for current pricing.",
+      "levels": [],
+      "tags": [
+        "Paid",
+        "Physical"
+      ],
+      "deafLed": "unknown",
+      "deafTaught": "unknown",
+      "featured": false,
+      "featuredOrder": 0,
+      "featuredLabel": "",
+      "featuredDescription": "",
+      "sortOrder": 10,
+      "lastVerified": "2026-12-29",
+      "imageFit": "cover",
+      "featuredImage": "",
+      "featuredImageAlt": "",
+      "featuredImageSource": "",
+      "featuredImageFit": "contain"
+    },
+    {
+      "id": "the-sign-off",
+      "name": "The Sign-off",
+      "category": "practice",
+      "description": "Roll the dice, match the handshape and race to sign as many words as possible before the timer runs out.",
+      "bestFor": "Practise signing words in a timed game.",
+      "image": "",
+      "imageAlt": "",
+      "imageSource": "",
+      "links": [
+        {
+          "label": "View The Sign-off",
+          "platform": "website",
+          "url": "https://www.listeninsilentmode.co.uk/shop/p/the-sign-off-1"
+        }
+      ],
+      "pricing": "paid",
+      "pricingNote": "Listed at £7.50; see the seller listing for current pricing.",
+      "levels": [],
+      "tags": [
+        "Paid",
+        "Physical"
+      ],
+      "deafLed": "unknown",
+      "deafTaught": "unknown",
+      "featured": false,
+      "featuredOrder": 0,
+      "featuredLabel": "",
+      "featuredDescription": "",
+      "sortOrder": 11,
+      "lastVerified": "2026-12-29",
+      "imageFit": "cover",
+      "featuredImage": "",
+      "featuredImageAlt": "",
+      "featuredImageSource": "",
+      "featuredImageFit": "contain"
+    },
+    {
+      "id": "whos-who-bsl-guessing-game",
+      "name": "Who's Who? BSL Guessing Game",
+      "category": "practice",
+      "description": "A physical BSL guessing game listed by CotswoldSigning on Etsy.",
+      "bestFor": "Try a BSL themed guessing game.",
+      "image": "",
+      "imageAlt": "",
+      "imageSource": "",
+      "links": [
+        {
+          "label": "View Who's Who? on Etsy",
+          "platform": "website",
+          "url": "https://www.etsy.com/uk/listing/4299608288/whos-who-bsl-guessing-game"
+        }
+      ],
+      "pricing": "paid",
+      "pricingNote": "See the Etsy listing for current pricing.",
+      "levels": [],
+      "tags": [
+        "Paid",
+        "Physical"
+      ],
+      "deafLed": "unknown",
+      "deafTaught": "unknown",
+      "featured": false,
+      "featuredOrder": 0,
+      "featuredLabel": "",
+      "featuredDescription": "",
+      "sortOrder": 12,
+      "lastVerified": "2026-12-29",
       "imageFit": "cover",
       "featuredImage": "",
       "featuredImageAlt": "",
