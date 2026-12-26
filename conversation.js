@@ -12,6 +12,7 @@
  ];
  const questionWords=['What','Why','How','When','Who','Where','Which'];
  const questionSkillLabels=questionWords.map(word=>'Questions ('+word+')');
+ const questionSkillSet=new Set(questionSkillLabels);
  const skillLabels=skills.map(([label])=>label);
  const chartSkillLabels=[...skillLabels,...questionSkillLabels,'Questions'];
  const displayNames = {'Use of Placement':'Placement'};
@@ -370,7 +371,7 @@
  }
  function beginSession() {
   const lesson=Number(lessonSelect.value);
-  const otherCards=skills.filter(([,skillLesson])=>skillLesson<=lesson).map(([label])=>label);
+  const otherCards=skills.filter(([label,skillLesson])=>skillLesson<=lesson&&!questionSkillSet.has(label)).map(([label])=>label);
   const useGroupedQuestions=lesson>=1&&otherCards.length>=15;
   const questionCards=lesson<1?[]:useGroupedQuestions?[{id:'questions',label:'Questions'}]:questionSkillLabels;
   const available=[...otherCards,...questionCards];
