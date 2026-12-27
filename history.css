@@ -57,3 +57,10 @@
 @media(max-width:900px){.progress-summary-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){.progress-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.progress-stat{min-height:82px;padding:11px}.progress-stat>strong{font-size:22px}}
 @media(max-width:380px){.progress-summary-grid{grid-template-columns:1fr}}
+
+.timeline-item-year-incorrect{border:3px solid #bd3037;background:#fff2f2;box-shadow:0 0 0 2px #bd30371a}
+.placement-year-wrong-mark{display:inline-grid;flex:none;place-items:center;width:24px;height:24px;border-radius:50%;background:#bd3037;color:#fff;font-size:17px;font-weight:900;line-height:1}
+.timeline-item-note{margin:8px 0 0;padding-top:7px;border-top:1px solid #b7d5c2;color:#236846;font-size:13px;font-weight:800;line-height:1.4}
+.timeline-item-note-wrong{border-color:#e1b6b8;color:#a72b32}
+.timeline-year-hidden{display:inline-grid!important;min-width:27px;min-height:24px;place-items:center;border-radius:6px;background:#eef3f1;color:#536c72!important;font-weight:800}
+.hard-year-form{margin-top:18px;padding:14px;border:1px solid #d2e3dc;border-radius:10px;background:#f7faf8}

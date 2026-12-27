@@ -8,7 +8,8 @@
     { maxDifference: 5, points: 80 },
     { maxDifference: 10, points: 60 },
     { maxDifference: 25, points: 40 },
-    { maxDifference: 50, points: 20 }
+    { maxDifference: 50, points: 20 },
+    { maxDifference: Infinity, points: 0 }
   ];
   const STORAGE_KEY = 'bslHistoryProgress';
   const STORAGE_VERSION = 1;
