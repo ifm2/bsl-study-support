@@ -48,7 +48,7 @@ async function sha256(value) {
   return [...new Uint8Array(digest)].map(byte => byte.toString(16).padStart(2, '0')).join('');
 }
 function safeScores(rows) {
-  return rows.map(row => ({ id: row.id, name: row.display_name, score: Number(row.score), correct: Math.max(0, Number(row.correct_count) - 1), total: 5, createdAt: row.created_at }));
+  return rows.map(row => ({ id: row.id, name: row.display_name, score: Number(row.score), correct: Math.max(0, Number(row.correct_count) - 1), total: 5, date: row.challenge_date, createdAt: row.created_at }));
 }
 function constantTimeMatch(a, b) {
   if (typeof a !== 'string' || typeof b !== 'string' || !a || !b) return false;
@@ -62,8 +62,19 @@ function isAdmin(request, env) {
   return auth.startsWith('Bearer ') && constantTimeMatch(auth.slice(7), env.ADMIN_TOKEN);
 }
 async function publicScores(env, date) {
-  const rows = await env.DB.prepare('SELECT id, display_name, score, correct_count, total_count, created_at FROM daily_scores WHERE challenge_date = ? ORDER BY score DESC, correct_count DESC, created_at ASC LIMIT 100').bind(date).all();
+  const rows = await env.DB.prepare('SELECT id, challenge_date, display_name, score, correct_count, total_count, created_at FROM daily_scores WHERE challenge_date = ? ORDER BY score DESC, correct_count DESC, created_at ASC LIMIT 100').bind(date).all();
   return safeScores(rows.results || []);
+}
+function weekStartDate(date) {
+  const value = new Date(`${date}T00:00:00Z`);
+  const daysSinceMonday = (value.getUTCDay() + 6) % 7;
+  value.setUTCDate(value.getUTCDate() - daysSinceMonday);
+  return value.toISOString().slice(0, 10);
+}
+async function publicWeeklyScores(env, date) {
+  const startDate = weekStartDate(date);
+  const rows = await env.DB.prepare('SELECT id, challenge_date, display_name, score, correct_count, total_count, created_at FROM daily_scores WHERE challenge_date BETWEEN ? AND ? ORDER BY score DESC, correct_count DESC, created_at ASC LIMIT 5').bind(startDate, date).all();
+  return { startDate, scores: safeScores(rows.results || []) };
 }
 async function withinRateLimit(request, env) {
   const ip = request.headers.get('CF-Connecting-IP');
@@ -86,6 +97,12 @@ export default {
         const date = url.searchParams.get('date') || londonDate();
         if (!validDate(date)) return json({ error: 'Choose a valid date.' }, 400, cors);
         return json({ date, scores: await publicScores(env, date) }, 200, cors);
+      }
+      if (request.method === 'GET' && url.pathname === '/api/leaderboard/weekly') {
+        const date = url.searchParams.get('date') || londonDate();
+        if (!validDate(date)) return json({ error: 'Choose a valid date.' }, 400, cors);
+        const weekly = await publicWeeklyScores(env, date);
+        return json({ date, startDate: weekly.startDate, scores: weekly.scores }, 200, cors);
       }
       if (request.method === 'POST' && url.pathname === '/api/scores') {
         let body;

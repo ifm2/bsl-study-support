@@ -28,20 +28,26 @@
     if (!response.ok) throw new Error(result.error || 'The leaderboard request failed.');
     return result;
   }
-  function showScores(scores) {
-    for (const list of [$('daily-public-board-list'), $('daily-results-board-list')]) {
-      if (!list) continue;
-      list.replaceChildren();
-      if (!scores.length) {
-        const item = document.createElement('li'); item.textContent = 'No scores submitted yet today.'; list.append(item); continue;
-      }
-      scores.forEach(score => {
-        const item = document.createElement('li');
-        const name = document.createElement('strong'); name.textContent = score.name;
-        const detail = document.createElement('span'); detail.textContent = ` — ${Number(score.score).toFixed(2)} points · ${score.correct} of ${score.total} correct`;
-        item.append(name, detail); list.append(item);
-      });
+  function renderScores(list, scores, emptyMessage, includeDate = false) {
+    if (!list) return;
+    list.replaceChildren();
+    if (!scores.length) {
+      const item = document.createElement('li'); item.textContent = emptyMessage; list.append(item); return;
     }
+    scores.forEach(score => {
+      const item = document.createElement('li');
+      const name = document.createElement('strong'); name.textContent = score.name;
+      const date = includeDate && score.date ? ` · ${score.date}` : '';
+      const detail = document.createElement('span'); detail.textContent = ` — ${Number(score.score).toFixed(2)} points · ${score.correct} of ${score.total} correct${date}`;
+      item.append(name, detail); list.append(item);
+    });
+  }
+  function showScores(scores) {
+    renderScores($('daily-public-board-list'), scores, 'No scores submitted yet today.');
+    renderScores($('daily-results-board-list'), scores, 'No scores submitted yet today.');
+  }
+  function showWeeklyScores(scores) {
+    renderScores($('daily-weekly-board-list'), scores, 'No scores submitted this week yet.', true);
   }
   function setStatuses(message) {
     for (const id of ['daily-public-board-status', 'daily-results-board-status']) if ($(id)) $(id).textContent = message;
@@ -54,6 +60,17 @@
       showScores(result.scores || []); setStatuses('');
     } catch (error) {
       setStatuses(error.message || 'Could not load the leaderboard.');
+    }
+  }
+  async function refreshWeekly(date = londonDate()) {
+    const status = $('daily-weekly-board-status');
+    if (!configured || !$('daily-weekly-board-list')) return;
+    status.textContent = 'Loading this week’s scores…';
+    try {
+      const result = await request(`/api/leaderboard/weekly?date=${encodeURIComponent(date)}`);
+      showWeeklyScores(result.scores || []); status.textContent = '';
+    } catch (error) {
+      status.textContent = error.message || 'Could not load the weekly leaderboard.';
     }
   }
   function prepare(result) {
@@ -75,6 +92,7 @@
     try {
       const result = await request('/api/scores', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...pendingResult, name, browserId: browserId() }) });
       showScores(result.scores || []); setStatuses(''); $('daily-score-submit-status').textContent = 'Your score is on today’s public leaderboard.';
+      refreshWeekly(pendingResult.date);
       $('daily-public-board').open = true;
     } catch (error) {
       $('daily-score-submit-status').textContent = error.message || 'Could not submit the score.';
@@ -84,9 +102,11 @@
     if (!configured) return;
     const date = londonDate();
     $('daily-public-board').hidden = false;
+    $('daily-public-board').open = true;
     $('daily-public-board-date').textContent = `· ${date}`;
     $('daily-score-form').addEventListener('submit', submit);
     refresh(date);
+    refreshWeekly(date);
   }
   window.BSLDailyLeaderboard = { init, prepare, refresh, isConfigured: configured };
 })();

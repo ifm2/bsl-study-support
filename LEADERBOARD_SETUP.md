@@ -71,6 +71,7 @@ Cloudflare’s pricing pages list Workers Free at 100,000 requests per day and D
 ## Endpoints
 
 - `GET /api/leaderboard?date=YYYY-MM-DD` — public scores for a day.
+- `GET /api/leaderboard/weekly?date=YYYY-MM-DD` — the top five scores from Monday through that date in Europe/London.
 - `POST /api/scores` — submit today’s six-event score (five scored placements).
 - `GET /api/admin/scores?date=YYYY-MM-DD` — token-protected moderation list.
 - `DELETE /api/admin/scores/{id}` — token-protected removal of one entry.
