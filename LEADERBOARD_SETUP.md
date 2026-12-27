@@ -29,6 +29,8 @@ The repository has a manually triggered workflow at **Actions → Deploy Daily C
 
    - `CLOUDFLARE_API_TOKEN` — the Cloudflare API token from step 1.
 
+   The workflow also accepts the account ID and database ID as repository secrets if you have already added them there; you do not need to move them to Variables.
+
 3. In **Actions**, run **Deploy Daily Challenge leaderboard**. The workflow applies the checked-in D1 migrations and deploys the Worker. It creates a temporary Wrangler config during the run; the real config and repository history keep the database ID placeholder.
 4. Open the completed run’s deploy step and copy the `workers.dev` URL Wrangler prints. It will look like `https://bsl-daily-leaderboard.<your-subdomain>.workers.dev`. This URL is public and is not a secret.
 
