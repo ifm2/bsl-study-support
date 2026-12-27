@@ -111,8 +111,8 @@
       "category": "dictionaries",
       "description": "An international sign language dictionary. Select British Sign Language (BSL) in the language menu before searching.",
       "bestFor": "Look up BSL vocabulary after selecting British Sign Language (BSL).",
-      "image": "images/resources/spread-the-sign.png",
-      "imageAlt": "Spread the Sign logo in yellow on a black background, with two illustrated signing hands.",
+      "image": "",
+      "imageAlt": "",
       "links": [
         {
           "label": "Visit Spread the Sign",
@@ -1289,9 +1289,14 @@
       "imageSource": "Open Library cover image for ISBN 0571143466 (https://covers.openlibrary.org/b/isbn/0571143466-L.jpg).",
       "links": [
         {
-          "label": "View on Amazon",
+          "label": "View at Hive",
           "platform": "website",
-          "url": "https://www.amazon.co.uk/dp/0571143466"
+          "url": "https://www.hive.co.uk/product/david-brien/dictionary-of-british-sign-language--compiled-by-the-british-deaf-association/1512900"
+        },
+        {
+          "label": "Search eBay for second-hand copies",
+          "platform": "website",
+          "url": "https://www.ebay.co.uk/sch/i.html?_nkw=dictionary+of+british+sign+language&_sacat=0&_from=R40&_trksid=p2512315.m570.l1311"
         },
         {
           "label": "Edition details on Open Library",
