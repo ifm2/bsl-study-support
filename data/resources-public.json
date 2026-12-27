@@ -81,13 +81,14 @@
           "url": "https://www.signbsl.com/"
         }
       ],
-      "pricing": "unknown",
+      "pricing": "free",
       "pricingNote": "",
       "levels": [],
       "tags": [
         "dictionary",
         "vocabulary",
-        "video"
+        "video",
+        "Free"
       ],
       "deafLed": "unknown",
       "deafTaught": "unknown",
@@ -110,8 +111,8 @@
       "category": "dictionaries",
       "description": "An international sign language dictionary. Select British Sign Language (BSL) in the language menu before searching.",
       "bestFor": "Look up BSL vocabulary after selecting British Sign Language (BSL).",
-      "image": "",
-      "imageAlt": "",
+      "image": "images/resources/spread-the-sign.png",
+      "imageAlt": "Spread the Sign logo in yellow on a black background, with two illustrated signing hands.",
       "links": [
         {
           "label": "Visit Spread the Sign",
@@ -119,13 +120,14 @@
           "url": "https://www.spreadthesign.com/"
         }
       ],
-      "pricing": "unknown",
+      "pricing": "free",
       "pricingNote": "",
       "levels": [],
       "tags": [
         "dictionary",
         "international",
-        "variations"
+        "variations",
+        "Free"
       ],
       "deafLed": "unknown",
       "deafTaught": "unknown",
@@ -157,14 +159,15 @@
           "url": "https://www.ssc.education.ed.ac.uk/BSL/index.html#top"
         }
       ],
-      "pricing": "unknown",
+      "pricing": "free",
       "pricingNote": "",
       "levels": [],
       "tags": [
         "dictionary",
         "education",
         "science",
-        "maths"
+        "maths",
+        "Free"
       ],
       "deafLed": "unknown",
       "deafTaught": "unknown",
@@ -348,12 +351,13 @@
           "url": "https://www.signature.org.uk/qualifications/british-sign-language-qualifications/"
         }
       ],
-      "pricing": "unknown",
+      "pricing": "free",
       "pricingNote": "",
       "levels": [],
       "tags": [
         "qualification",
-        "courses"
+        "courses",
+        "Free"
       ],
       "deafLed": "unknown",
       "deafTaught": "unknown",
@@ -468,13 +472,14 @@
           "url": "https://www.youtube.com/@WatchLumoTV"
         }
       ],
-      "pricing": "unknown",
+      "pricing": "free",
       "pricingNote": "",
       "levels": [],
       "tags": [
         "tv",
         "drama",
-        "documentary"
+        "documentary",
+        "Free"
       ],
       "deafLed": "unknown",
       "deafTaught": "unknown",
@@ -506,13 +511,14 @@
           "url": "https://limpingchicken.com/"
         }
       ],
-      "pricing": "unknown",
+      "pricing": "free",
       "pricingNote": "",
       "levels": [],
       "tags": [
         "news",
         "articles",
-        "Deaf culture"
+        "Deaf culture",
+        "Free"
       ],
       "deafLed": "unknown",
       "deafTaught": "unknown",
@@ -550,7 +556,8 @@
       "tags": [
         "events",
         "community",
-        "accessibility"
+        "accessibility",
+        "Free"
       ],
       "deafLed": "unknown",
       "deafTaught": "unknown",
@@ -582,13 +589,14 @@
           "url": "https://bda.org.uk/"
         }
       ],
-      "pricing": "unknown",
+      "pricing": "free",
       "pricingNote": "",
       "levels": [],
       "tags": [
         "rights",
         "culture",
-        "campaigns"
+        "campaigns",
+        "Free"
       ],
       "deafLed": "unknown",
       "deafTaught": "unknown",
@@ -620,13 +628,14 @@
           "url": "https://www.deafinitelytheatre.co.uk/"
         }
       ],
-      "pricing": "unknown",
+      "pricing": "free",
       "pricingNote": "",
       "levels": [],
       "tags": [
         "theatre",
         "arts",
-        "Deaf-led"
+        "Deaf-led",
+        "Free"
       ],
       "deafLed": "unknown",
       "deafTaught": "unknown",
@@ -658,13 +667,14 @@
           "url": "https://deaffest.co.uk/"
         }
       ],
-      "pricing": "unknown",
+      "pricing": "free",
       "pricingNote": "",
       "levels": [],
       "tags": [
         "film",
         "arts",
-        "festival"
+        "festival",
+        "Free"
       ],
       "deafLed": "unknown",
       "deafTaught": "unknown",
@@ -696,13 +706,14 @@
           "url": "https://www.bbc.co.uk/iplayer/group/p09fswyh"
         }
       ],
-      "pricing": "unknown",
+      "pricing": "free",
       "pricingNote": "",
       "levels": [],
       "tags": [
         "BBC",
         "children",
-        "signed programmes"
+        "signed programmes",
+        "Free"
       ],
       "deafLed": "unknown",
       "deafTaught": "unknown",
@@ -734,13 +745,14 @@
           "url": "https://www.bbc.co.uk/iplayer/group/p09fsyd0"
         }
       ],
-      "pricing": "unknown",
+      "pricing": "free",
       "pricingNote": "",
       "levels": [],
       "tags": [
         "BBC",
         "children",
-        "signed programmes"
+        "signed programmes",
+        "Free"
       ],
       "deafLed": "unknown",
       "deafTaught": "unknown",
@@ -777,13 +789,14 @@
           "url": "https://www.bbc.co.uk/iplayer/help/questions/accessibility/sign-language"
         }
       ],
-      "pricing": "unknown",
+      "pricing": "free",
       "pricingNote": "",
       "levels": [],
       "tags": [
         "BBC",
         "television",
-        "signed programmes"
+        "signed programmes",
+        "Free"
       ],
       "deafLed": "unknown",
       "deafTaught": "unknown",
@@ -815,13 +828,14 @@
           "url": "https://www.channel4.com/collection/signed"
         }
       ],
-      "pricing": "unknown",
+      "pricing": "free",
       "pricingNote": "",
       "levels": [],
       "tags": [
         "Channel 4",
         "television",
-        "signed programmes"
+        "signed programmes",
+        "Free"
       ],
       "deafLed": "unknown",
       "deafTaught": "unknown",
@@ -853,13 +867,14 @@
           "url": "https://www.itv.com/watch/categories/signed-bsl/all"
         }
       ],
-      "pricing": "unknown",
+      "pricing": "free",
       "pricingNote": "",
       "levels": [],
       "tags": [
         "ITVX",
         "television",
-        "BSL"
+        "BSL",
+        "Free"
       ],
       "deafLed": "unknown",
       "deafTaught": "unknown",
@@ -1406,7 +1421,8 @@
       "tags": [
         "events",
         "calendar",
-        "community"
+        "community",
+        "Free"
       ],
       "deafLed": "unknown",
       "deafTaught": "unknown",
@@ -1445,7 +1461,8 @@
       "tags": [
         "deaf culture",
         "stories",
-        "community"
+        "community",
+        "Free"
       ],
       "deafLed": "unknown",
       "deafTaught": "unknown",
