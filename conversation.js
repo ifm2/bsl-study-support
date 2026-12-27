@@ -3,8 +3,8 @@
  const skills = [
   ['Animals',6],['Weather',3],['Clothes',9],['Colours',6],['Food & Drink',11],
   ['Holidays',3],['Fingerspelling (Names)',0],['Fingerspelling (Places)',0],
-  ['Rooms at Home',12],['Travel',7],['Work',13],['Hobbies',12],
-  ['Explain a Sign',0],['NMF (Non Manual Feature)',13],['Use of Placement',13],
+  ['Home',12],['Travel',7],['Work',13],['Hobbies',12],
+  ['Explain a Sign',0],['NMF (Non Manual Feature)',13],['Use Placement',13],
   ['Numbers (Money)',2],['Numbers (Age)',1],['Numbers (Time)',2],
   ['Feelings (Positive)',3],['Feelings (Negative)',3],['Family',8],
   ['Days of Week',4],['Months',4],['Classifier (shape / size with hands)',13],
@@ -14,8 +14,8 @@
  const skillEmojis={
   'Animals':'🐾','Weather':'🌤️','Clothes':'👕','Colours':'🎨','Food & Drink':'🍽️',
   'Holidays':'🏖️','Fingerspelling (Names)':'🔤','Fingerspelling (Places)':'🔤',
-  'Rooms at Home':'🏠','Travel':'🚆','Work':'💼','Hobbies':'⚽','Explain a Sign':'💡',
-  'NMF (Non Manual Feature)':'😐','Use of Placement':'👉','Numbers (Money)':'💷',
+  'Home':'🏠','Travel':'🚆','Work':'💼','Hobbies':'⚽','Explain a Sign':'💡',
+  'NMF (Non Manual Feature)':'😐','Use Placement':'👉','Numbers (Money)':'💷',
   'Numbers (Age)':'🎂','Numbers (Time)':'⏰','Feelings (Positive)':'😊',
   'Feelings (Negative)':'🙁','Family':'👪','Days of Week':'📅','Months':'🗓️',
   'Classifier (shape / size with hands)':'🖐️'
@@ -25,7 +25,7 @@
  const questionSkillSet=new Set(questionSkillLabels);
  const skillLabels=skills.map(([label])=>label);
  const chartSkillLabels=[...skillLabels,...questionSkillLabels,'Questions'];
- const displayNames = {'Use of Placement':'Placement'};
+ const displayNames = {'Use Placement':'Placement'};
  const grid = document.getElementById('bingo-grid');
  const levelSelect = document.getElementById('conversation-level');
  const heading = document.getElementById('bingo-heading');
@@ -311,7 +311,7 @@
   fillList(document.getElementById('summary-milestones'),milestoneRows);
   const counts=document.getElementById('summary-counts');
   counts.replaceChildren();
-  ['Fingerspelling','Numbers','Use of Placement'].forEach(name=>{
+  ['Fingerspelling','Numbers','Use Placement'].forEach(name=>{
    const term=document.createElement('dt'); term.textContent=displayNames[name]||name;
    const value=document.createElement('dd'); value.textContent=String(name==='Fingerspelling'||name==='Numbers'?totalCategoryUses(name):(skillCounts.get(name)||0))+' uses';
    counts.append(term,value);
