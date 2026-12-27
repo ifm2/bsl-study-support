@@ -8,7 +8,7 @@ The public board is intentionally disabled until you put the Worker URL in `hist
 
 For a submitted daily score, D1 stores the chosen display name (up to 24 characters), score, correct count, challenge date, submission time, and a hash of a random browser identifier. It does not store email addresses or raw browser IDs. Cloudflare supplies the connecting IP for a short-lived rate-limit hash; expired rate-limit rows are removed by later score submissions. A basic server-side rude-word filter rejects some common terms, but it is not exhaustive. The local moderator can remove individual entries or clear a day.
 
-Scores are self-reported by the browser and are not cheat-proof. The Worker checks the six-card score range, one submission per browser per date, and a basic per-network submission rate. Treat the board as a friendly challenge, not an audited competition.
+Scores are self-reported by the browser and are not cheat-proof. The six-event daily timeline has one fixed starting event and five scored placements, so scores are out of five points while leaderboard accuracy is counted across all six events. The Worker checks that score range, one submission per browser per date, and a basic per-network submission rate. Treat the board as a friendly challenge, not an audited competition.
 
 ## 1. Create the Cloudflare database
 
@@ -71,7 +71,7 @@ Cloudflare’s pricing pages list Workers Free at 100,000 requests per day and D
 ## Endpoints
 
 - `GET /api/leaderboard?date=YYYY-MM-DD` — public scores for a day.
-- `POST /api/scores` — submit today’s six-card score.
+- `POST /api/scores` — submit today’s six-event score (five scored placements).
 - `GET /api/admin/scores?date=YYYY-MM-DD` — token-protected moderation list.
 - `DELETE /api/admin/scores/{id}` — token-protected removal of one entry.
 - `DELETE /api/admin/scores?date=YYYY-MM-DD` — token-protected removal of all entries for a day.

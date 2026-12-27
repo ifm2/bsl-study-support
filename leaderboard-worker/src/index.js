@@ -93,17 +93,22 @@ export default {
         const date = body.date;
         const name = validDisplayName(body.name);
         const score = Number(body.score), correct = Number(body.correct), total = Number(body.total);
+        // Older clients report the five scored placements only. Count the fixed
+        // starting event as correct so stored leaderboard rows represent all six events.
+        const placementOnlyTotal = total === 5;
+        const storedCorrect = correct + (placementOnlyTotal ? 1 : 0);
         const browserId = typeof body.browserId === 'string' ? body.browserId : '';
         if (!validDate(date) || date !== londonDate()) return json({ error: 'Scores can only be submitted for today in Europe/London.' }, 400, cors);
         if (!name) return json({ error: 'Use a display name of up to 24 characters without rude words or angle brackets.' }, 400, cors);
-        if (!Number.isFinite(score) || score < 0 || score > 6 || !Number.isInteger(correct) || correct < 0 || correct > 6 || total !== 6 || score > correct + 0.001) return json({ error: 'That score is not valid for a six-card challenge.' }, 400, cors);
+        const validCounts = Number.isInteger(correct) && (placementOnlyTotal ? correct >= 0 && correct <= 5 : total === 6 && correct >= 1 && correct <= 6);
+        if (!Number.isFinite(score) || score < 0 || score > 5 || !validCounts || (total !== 5 && total !== 6) || score > correct + 0.001) return json({ error: 'That score is not valid for this six-event challenge.' }, 400, cors);
         if (!/^[a-zA-Z0-9-]{20,80}$/.test(browserId)) return json({ error: 'The browser ID is missing. Reload the page and try again.' }, 400, cors);
         if (!await withinRateLimit(request, env)) return json({ error: 'Too many attempts from this network. Try again in a few minutes.' }, 429, cors);
         const browserHash = await sha256(browserId);
         const id = crypto.randomUUID();
         const createdAt = new Date().toISOString();
         try {
-          await env.DB.prepare('INSERT INTO daily_scores (id, challenge_date, display_name, score, correct_count, total_count, browser_hash, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)').bind(id, date, name, Math.round(score * 100) / 100, correct, 6, browserHash, createdAt).run();
+          await env.DB.prepare('INSERT INTO daily_scores (id, challenge_date, display_name, score, correct_count, total_count, browser_hash, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)').bind(id, date, name, Math.round(score * 100) / 100, storedCorrect, 6, browserHash, createdAt).run();
         } catch (error) {
           if (/unique|constraint/i.test(String(error?.message || error))) return json({ error: 'This browser has already submitted a score today.' }, 409, cors);
           throw error;
