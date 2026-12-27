@@ -274,7 +274,7 @@
   updateCardStates();renderTimeline();processCompletedLines();
  }
  function renderGrid() {
-  grid.replaceChildren();grid.style.gridTemplateColumns='repeat('+boardSize+',minmax(0,1fr))';
+  grid.replaceChildren();grid.classList.toggle('has-question-card',orderedSkills.some(isQuestionCard));grid.style.gridTemplateColumns='repeat('+boardSize+',minmax(0,1fr))';
   orderedSkills.forEach((skill,index)=>{
    const isQuestion=isQuestionCard(skill),label=skillLabelAt(index),done=isComplete(index),tile=document.createElement('div');
    tile.className='bingo-tile has-repeat'+(isQuestion?' question-tile':'');tile.dataset.index=index;

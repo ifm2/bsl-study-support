@@ -36,6 +36,19 @@ const root=path.resolve(__dirname,'..');
   assert.ok(cards.some(card=>card.label==='Home'&&card.emoji==='🏠'));
   assert.ok(cards.every(card=>card.label!=='Rooms at Home'&&card.label!=='Use of Placement'));
   assert.ok(cards.every(card=>card.label!=='New Vocab (learn a new sign)'&&card.label!=='Non-manual Feature'));
+  for(const width of [320,390,640,768,1280]){
+   await page.setViewportSize({width,height:844});
+   const layout=await page.locator('.question-tile').evaluate(tile=>{
+    const outer=tile.getBoundingClientRect();
+    const buttons=[...tile.querySelectorAll('.question-word-button')].map(button=>{const rect=button.getBoundingClientRect();return {left:rect.left,right:rect.right,top:rect.top,bottom:rect.bottom};});
+    const sameRowHeights=[...document.querySelectorAll('.bingo-tile')].map(item=>item.getBoundingClientRect()).filter(rect=>Math.abs(rect.top-outer.top)<1).map(rect=>rect.height);
+    return {outer:{left:outer.left,right:outer.right,top:outer.top,bottom:outer.bottom,height:outer.height},buttons,sameRowHeights,scrollWidth:document.documentElement.scrollWidth};
+   });
+   assert.equal(layout.buttons.length,7,`all question words are available at ${width}px`);
+   assert.ok(layout.buttons.every(button=>button.left>=layout.outer.left&&button.right<=layout.outer.right&&button.top>=layout.outer.top&&button.bottom<=layout.outer.bottom),`question controls remain inside the compact card at ${width}px`);
+   assert.ok(layout.sameRowHeights.every(height=>Math.abs(height-layout.outer.height)<1),`neighbor cards stretch to the question card's row height at ${width}px`);
+   assert.ok(layout.scrollWidth<=width,`no page overflow at ${width}px`);
+  }
   assert.deepEqual(errors,[]);
   console.log('PASS: renamed Conversation cards and emoji coverage on both card faces.');
  }finally{await browser.close();server.close();}
