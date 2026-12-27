@@ -4,13 +4,23 @@
   ['Animals',6],['Weather',3],['Clothes',9],['Colours',6],['Food & Drink',11],
   ['Holidays',3],['Fingerspelling (Names)',0],['Fingerspelling (Places)',0],
   ['Rooms at Home',12],['Travel',7],['Work',13],['Hobbies',12],
-  ['New Vocab (learn a new sign)',0],['Non-manual Feature',13],['Use of Placement',13],
+  ['Explain a Sign',0],['NMF (Non Manual Feature)',13],['Use of Placement',13],
   ['Numbers (Money)',2],['Numbers (Age)',1],['Numbers (Time)',2],
   ['Feelings (Positive)',3],['Feelings (Negative)',3],['Family',8],
   ['Days of Week',4],['Months',4],['Classifier (shape / size with hands)',13],
   ...['What','Why','How','When','Who','Where','Which'].map(word=>['Questions ('+word+')',1])
  ];
  const questionWords=['What','Why','How','When','Who','Where','Which'];
+ const skillEmojis={
+  'Animals':'🐾','Weather':'🌤️','Clothes':'👕','Colours':'🎨','Food & Drink':'🍽️',
+  'Holidays':'🏖️','Fingerspelling (Names)':'🔤','Fingerspelling (Places)':'🔤',
+  'Rooms at Home':'🏠','Travel':'🚆','Work':'💼','Hobbies':'⚽','Explain a Sign':'💡',
+  'NMF (Non Manual Feature)':'😐','Use of Placement':'👉','Numbers (Money)':'💷',
+  'Numbers (Age)':'🎂','Numbers (Time)':'⏰','Feelings (Positive)':'😊',
+  'Feelings (Negative)':'🙁','Family':'👪','Days of Week':'📅','Months':'🗓️',
+  'Classifier (shape / size with hands)':'🖐️'
+ };
+ const questionEmojis={What:'❓',Why:'🤔',How:'⚙️',When:'🕒',Who:'👤',Where:'📍',Which:'🧐'};
  const questionSkillLabels=questionWords.map(word=>'Questions ('+word+')');
  const questionSkillSet=new Set(questionSkillLabels);
  const skillLabels=skills.map(([label])=>label);
@@ -88,6 +98,8 @@
  }
  function isQuestionCard(skill) { return typeof skill==='object'&&skill.id==='questions'; }
  function skillLabelAt(index) { const skill=orderedSkills[index];return isQuestionCard(skill)?skill.label:skill; }
+ function emojiForSkill(skill,label) { if(isQuestionCard(skill)){const word=label.match(/^Questions \((.+)\)$/)?.[1];return word?questionEmojis[word]||'❔':'❔';}return skillEmojis[label]||'✨'; }
+ function appendCardLabel(target,emoji,label) { const content=document.createElement('span');content.className='bingo-card-label';const icon=document.createElement('span');icon.className='bingo-card-emoji';icon.setAttribute('aria-hidden','true');icon.textContent=emoji;const text=document.createElement('span');text.className='bingo-card-text';text.textContent=label;content.append(icon,text);target.append(content); }
  function isComplete(index) { const skill=orderedSkills[index];return isQuestionCard(skill)?questionWords.every(word=>(questionCounts.get(word)||0)>0):(skillCounts.get(skill)||0)>0; }
  function completedSquareCount() {
   return orderedSkills.reduce((total,_,index)=>total+Number(isComplete(index)),0);
@@ -270,9 +282,9 @@
    button.setAttribute('aria-pressed',String(done));button.setAttribute('aria-label',label);
    const inner=document.createElement('span');inner.className='bingo-cell-inner';
    const front=document.createElement('span');front.className='bingo-cell-face bingo-cell-front';front.setAttribute('aria-hidden','true');
-   const frontLabel=document.createElement('span');frontLabel.textContent=label;front.append(frontLabel);
+   const emoji=emojiForSkill(skill,label),frontLabel=document.createElement('span');appendCardLabel(frontLabel,emoji,label);front.append(frontLabel);
    if(isQuestion){const sub=document.createElement('span');sub.className='bingo-cell-subcount';sub.textContent='0/7';front.append(sub)}
-   const back=document.createElement('span');back.className='bingo-cell-face bingo-cell-back';back.textContent=label;back.setAttribute('aria-hidden','true');
+   const back=document.createElement('span');back.className='bingo-cell-face bingo-cell-back';back.setAttribute('aria-hidden','true');appendCardLabel(back,emoji,label);
    inner.append(front,back);button.append(inner);
    button.addEventListener('click',()=>{if(isPaused||finishedAt!==null)return;if(isQuestion){tile.querySelector('.question-word-button')?.focus();return}if((skillCounts.get(label)||0)===0)addSkillUse(label)});
    tile.append(button);
