@@ -38,7 +38,7 @@
       const item = document.createElement('li');
       const name = document.createElement('strong'); name.textContent = score.name;
       const date = includeDate && score.date ? ` · ${score.date}` : '';
-      const legacySixCardCount=Number(score.total)===6;const shownCorrect=Math.max(0,Number(score.correct)-(legacySixCardCount?1:0));const shownTotal=legacySixCardCount?5:Number(score.total);const detail = document.createElement('span'); detail.textContent = ` — ${Number(score.score).toFixed(2)} points · ${shownCorrect} of ${shownTotal} correct${date}`;
+      const legacySixCardCount=Number(score.total)===6;const shownCorrect=Math.max(0,Number(score.correct)-(legacySixCardCount?1:0));const shownTotal=legacySixCardCount?5:Number(score.total);const detail = document.createElement('span'); detail.textContent = ` — ${Number(score.score).toFixed(1)} / ${shownTotal.toFixed(1)} points · ${shownCorrect} of ${shownTotal} correct${date}`;
       item.append(name, detail); list.append(item);
     });
   }

@@ -21,11 +21,14 @@
   function normalizeResult(raw) {
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
     const score = Number(raw.score);
-    const total = Number(raw.total);
-    if (!Number.isFinite(score) || !Number.isFinite(total) || total <= 0 || score < 0) return null;
+    const originalTotal = Number(raw.total);
+    if (!Number.isFinite(score) || !Number.isFinite(originalTotal) || originalTotal <= 0 || score < 0) return null;
+    const legacySixCardCount = originalTotal === 6;
+    const total = legacySixCardCount ? 5 : originalTotal;
+    const rawCorrect = Number(raw.correct);
     return {
       score,
-      correct: Number.isFinite(Number(raw.correct)) ? Number(raw.correct) : score,
+      correct: Number.isFinite(rawCorrect) ? Math.max(0, rawCorrect - (legacySixCardCount ? 1 : 0)) : score,
       total,
       completedAt: typeof raw.completedAt === 'string' ? raw.completedAt : ''
     };
@@ -62,7 +65,7 @@
   function scoreLine(result) {
     if (!result) return 'no result';
     const score = Number(result.score);
-    return `${Number.isInteger(score) ? score : score.toFixed(1)}/${result.total}`;
+    return `${score.toFixed(1)} / ${Number(result.total).toFixed(1)}`;
   }
 
   function scoreBoard(result) {
@@ -80,7 +83,7 @@
     const total = today?.total || summary.yesterday?.total || 5;
     const weekly = summary.sevenDayAverage === null
       ? 'not available yet'
-      : `${summary.sevenDayAverage.toFixed(1)}/${total} (${summary.sevenDayCompletedDays} day${summary.sevenDayCompletedDays === 1 ? '' : 's'} played)`;
+      : `${summary.sevenDayAverage.toFixed(1)} / ${Number(total).toFixed(1)} (${summary.sevenDayCompletedDays} day${summary.sevenDayCompletedDays === 1 ? '' : 's'} played)`;
     const url = String(siteUrl || DEFAULT_SITE_URL).trim();
     return [
       'Deaf History Challenge · Daily Challenge',
@@ -106,7 +109,7 @@
     const summary = summarize(progress, dateKey);
     const result = summary.today;
     const score = result ? scoreLine(result) : 'not played';
-    const average = summary.sevenDayAverage === null ? '—' : `${summary.sevenDayAverage.toFixed(1)}/${result?.total || 5}`;
+    const average = summary.sevenDayAverage === null ? '—' : `${summary.sevenDayAverage.toFixed(1)} / ${Number(result?.total || 5).toFixed(1)}`;
     const safeUrl = xmlEscape(String(siteUrl || DEFAULT_SITE_URL).trim());
     const squares = scoreBoard(result);
     const blocks = [...squares].map((square, index) => {

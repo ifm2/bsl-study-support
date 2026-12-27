@@ -111,8 +111,8 @@
       "category": "dictionaries",
       "description": "An international sign language dictionary. Select British Sign Language (BSL) in the language menu before searching.",
       "bestFor": "Look up BSL vocabulary after selecting British Sign Language (BSL).",
-      "image": "",
-      "imageAlt": "",
+      "image": "images/resources/spread-the-sign.png",
+      "imageAlt": "Recreated Spread the Sign logo: mustard yellow symbol and stacked text on a charcoal background.",
       "links": [
         {
           "label": "Visit Spread the Sign",
