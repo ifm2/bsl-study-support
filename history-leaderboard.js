@@ -35,11 +35,11 @@
       if (!scores.length) {
         const item = document.createElement('li'); item.textContent = 'No scores submitted yet today.'; list.append(item); continue;
       }
-      scores.forEach((score, index) => {
+      scores.forEach(score => {
         const item = document.createElement('li');
         const name = document.createElement('strong'); name.textContent = score.name;
         const detail = document.createElement('span'); detail.textContent = ` — ${Number(score.score).toFixed(2)} points · ${score.correct} of ${score.total} correct`;
-        item.append(document.createTextNode(`${index + 1}. `), name, detail); list.append(item);
+        item.append(name, detail); list.append(item);
       });
     }
   }

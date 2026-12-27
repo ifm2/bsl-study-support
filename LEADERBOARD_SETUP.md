@@ -8,7 +8,7 @@ The public board is intentionally disabled until you put the Worker URL in `hist
 
 For a submitted daily score, D1 stores the chosen display name (up to 24 characters), score, correct count, challenge date, submission time, and a hash of a random browser identifier. It does not store email addresses or raw browser IDs. Cloudflare supplies the connecting IP for a short-lived rate-limit hash; expired rate-limit rows are removed by later score submissions. A basic server-side rude-word filter rejects some common terms, but it is not exhaustive. The local moderator can remove individual entries or clear a day.
 
-Scores are self-reported by the browser and are not cheat-proof. The six-event daily timeline has one fixed starting event and five scored placements, so scores are out of five points while leaderboard accuracy is counted across all six events. The Worker checks that score range, one submission per browser per date, and a basic per-network submission rate. Treat the board as a friendly challenge, not an audited competition.
+Scores are self-reported by the browser and are not cheat-proof. The six-event daily timeline has one fixed starting event and five scored placements, so leaderboard scores and placement counts are out of five; the fixed starting event is not included in that count. The Worker checks that score range, one submission per browser per date, and a basic per-network submission rate. Treat the board as a friendly challenge, not an audited competition.
 
 ## 1. Create the Cloudflare database
 
@@ -17,7 +17,7 @@ Scores are self-reported by the browser and are not cheat-proof. The six-event d
 
 ## 2. Configure GitHub Actions and deploy
 
-The repository has a manually triggered workflow at **Actions → Deploy Daily Challenge leaderboard → Run workflow**. GitHub runs Node.js and Wrangler on its hosted runner, so Node.js does not need to be installed on your computer.
+The repository deploys Worker changes automatically when they are pushed to `main`. You can also run the workflow manually at **Actions → Deploy Daily Challenge leaderboard → Run workflow**. GitHub runs Node.js and Wrangler on its hosted runner, so Node.js does not need to be installed on your computer.
 
 1. In Cloudflare, create an API token scoped to this account with **Workers Scripts: Edit** and **D1: Edit** permissions. Keep the token private.
 2. In the GitHub repository, open **Settings → Secrets and variables → Actions**. Add these repository variables:

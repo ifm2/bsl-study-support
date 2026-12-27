@@ -2,6 +2,12 @@ name: Deploy Daily Challenge leaderboard
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - 'leaderboard-worker/**'
+      - '.github/workflows/deploy-leaderboard-worker.yml'
 
 permissions:
   contents: read

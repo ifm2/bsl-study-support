@@ -48,7 +48,7 @@ async function sha256(value) {
   return [...new Uint8Array(digest)].map(byte => byte.toString(16).padStart(2, '0')).join('');
 }
 function safeScores(rows) {
-  return rows.map(row => ({ id: row.id, name: row.display_name, score: Number(row.score), correct: Number(row.correct_count), total: Number(row.total_count), createdAt: row.created_at }));
+  return rows.map(row => ({ id: row.id, name: row.display_name, score: Number(row.score), correct: Math.max(0, Number(row.correct_count) - 1), total: 5, createdAt: row.created_at }));
 }
 function constantTimeMatch(a, b) {
   if (typeof a !== 'string' || typeof b !== 'string' || !a || !b) return false;
@@ -121,7 +121,7 @@ export default {
           const date = url.searchParams.get('date') || londonDate();
           if (!validDate(date)) return json({ error: 'Choose a valid date.' }, 400, cors);
           const rows = await env.DB.prepare('SELECT id, challenge_date, display_name, score, correct_count, total_count, created_at FROM daily_scores WHERE challenge_date = ? ORDER BY score DESC, correct_count DESC, created_at ASC LIMIT 500').bind(date).all();
-          return json({ date, scores: (rows.results || []).map(row => ({ id: row.id, date: row.challenge_date, name: row.display_name, score: Number(row.score), correct: Number(row.correct_count), total: Number(row.total_count), createdAt: row.created_at })) }, 200, cors);
+          return json({ date, scores: (rows.results || []).map(row => ({ id: row.id, date: row.challenge_date, name: row.display_name, score: Number(row.score), correct: Math.max(0, Number(row.correct_count) - 1), total: 5, createdAt: row.created_at })) }, 200, cors);
         }
         if (request.method === 'DELETE' && url.pathname.startsWith('/api/admin/scores/')) {
           const id = decodeURIComponent(url.pathname.slice('/api/admin/scores/'.length));
