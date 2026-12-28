@@ -1,0 +1,39 @@
+# Classroom Bingo setup
+
+The Bingo page uses the existing `bsl-daily-leaderboard` Cloudflare Worker and its existing D1 database. It adds separate Bingo tables through a migration; it does not change or delete leaderboard data. The site can be hosted on GitHub Pages as it is now. Players do not need accounts, Cloudflare logins, or app installs.
+
+## What the service does
+
+- A host chooses a word list or a number range and a 3×3, 4×4, or 5×5 card.
+- The Worker creates a short join code and gives each student a shuffled card from that pool.
+- The host draws items one by one. Only the host screen receives and shows the drawn-item history, so students must watch and follow the caller in the room.
+- Students mark squares locally on their own device. When they press **Bingo!**, the Worker checks the selected row, column, or diagonal against that student’s server-stored card and the host’s called items.
+- The host page checks for claims every 2 seconds and shows valid claims by the name or nickname supplied when joining.
+- Rooms and their student cards are deleted when the host ends the game. Abandoned rooms expire after three hours; a daily Worker schedule deletes expired room records and their linked student cards and claims. Expired rooms are also cleaned up when a new game is created.
+
+The Worker stores the room’s shuffled draw order, its progress, each player’s name and card, and valid claims. It stores no email address or account details. A room code is not a secret, so only share it with the class. Use first names or nicknames. This is intended for a classroom activity, not a high-stakes competition; it does not identify or authenticate students.
+
+## Cloudflare steps
+
+Your account, D1 database, API token, GitHub Actions secrets, and leaderboard Worker are already configured. **Do not create another Worker or database, and do not create another API token.** The same deployment workflow will apply the new migration and publish the updated Worker.
+
+1. Save and push the website changes to the repository’s `main` branch. The existing **Deploy Daily Challenge leaderboard** workflow already runs when files under `leaderboard-worker/` change.
+2. In GitHub, open the repository’s **Actions** tab and select **Deploy Daily Challenge leaderboard**. If the automatic run has not started, choose **Run workflow** and confirm the `main` branch.
+3. Open the run and wait for the green **Success** status. Its migration step should apply `0002_create_classroom_bingo.sql`, and the deploy step should publish the Worker. The existing Worker URL remains the same.
+4. Open the published site’s **Bingo** tab. Create a small test game with at least nine words, then open the site in a second browser or device and join using its code.
+5. On the host screen, draw items. On the student screen, mark squares and try a claim. A claim should appear on the host within about two seconds. End the test game from the host screen; that deletes its room data.
+
+The page is configured to use `https://bsl-daily-leaderboard.ifm2.workers.dev`, the Worker URL you supplied earlier. That URL is public configuration, not a secret. If the Worker URL changes, update `bingo-config.js` and `history-leaderboard-config.js` to the new URL.
+
+If the Action run fails, open the first failed step. This change needs the existing Worker API token to retain **Workers Scripts: Edit** and **D1: Edit** permissions. The database ID and API token are read from the existing GitHub Actions configuration; neither belongs in the website files. If the failure is a migration or schema error, do not create another D1 database—review the failed migration output first.
+
+## Endpoints added
+
+- `POST /api/bingo/games` — create a word or number game.
+- `POST /api/bingo/join` — join with a room code and receive a shuffled card.
+- `POST /api/bingo/host/{code}/draw` — draw the next item; host token required.
+- `GET /api/bingo/host/{code}` — get called-item history, player count, and valid claims; host token required.
+- `POST /api/bingo/player/{code}/claim` — submit a claimed winning line; player token required.
+- `DELETE /api/bingo/host/{code}` — close the game; host token required.
+
+All endpoints are restricted by the same allowed-origin setting as the existing leaderboard Worker.

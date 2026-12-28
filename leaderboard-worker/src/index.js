@@ -76,6 +76,113 @@ async function publicWeeklyScores(env, date) {
   const rows = await env.DB.prepare('SELECT id, challenge_date, display_name, score, correct_count, total_count, created_at FROM daily_scores WHERE challenge_date BETWEEN ? AND ? ORDER BY score DESC, correct_count DESC, created_at ASC LIMIT 5').bind(startDate, date).all();
   return { startDate, scores: safeScores(rows.results || []) };
 }
+function randomToken(bytes = 32) {
+  const values = new Uint8Array(bytes); crypto.getRandomValues(values);
+  return [...values].map(value => value.toString(16).padStart(2, '0')).join('');
+}
+function shuffled(values) {
+  const result = [...values];
+  for (let i = result.length - 1; i > 0; i--) { const j = crypto.getRandomValues(new Uint32Array(1))[0] % (i + 1); [result[i], result[j]] = [result[j], result[i]]; }
+  return result;
+}
+function bingoLines(size) {
+  const lines = [];
+  for (let row = 0; row < size; row++) lines.push({ label: `row ${row + 1}`, cells: Array.from({ length: size }, (_, col) => row * size + col) });
+  for (let col = 0; col < size; col++) lines.push({ label: `column ${col + 1}`, cells: Array.from({ length: size }, (_, row) => row * size + col) });
+  lines.push({ label: 'diagonal', cells: Array.from({ length: size }, (_, i) => i * size + i) });
+  lines.push({ label: 'diagonal', cells: Array.from({ length: size }, (_, i) => i * size + size - 1 - i) });
+  return lines;
+}
+async function readBody(request) { try { return await request.json(); } catch { return null; } }
+function bearer(request) { const value = request.headers.get('Authorization') || ''; return value.startsWith('Bearer ') ? value.slice(7) : ''; }
+async function authorisedRoom(request, env, code) {
+  const room = await env.DB.prepare('SELECT code, mode, grid_size, draw_order_json, draw_count, host_token_hash, status, expires_at FROM bingo_rooms WHERE code = ?').bind(code).first();
+  if (!room || room.status !== 'open' || room.expires_at <= new Date().toISOString()) return { error: 'That game code is not active.', status: 404 };
+  const token = bearer(request);
+  if (!token || !constantTimeMatch(room.host_token_hash, await sha256(token))) return { error: 'Host authorisation is missing or invalid.', status: 401 };
+  return { room };
+}
+async function createBingoRoom(request, env) {
+  const body = await readBody(request), size = Number(body?.size), mode = body?.mode;
+  if (!body || !Number.isInteger(size) || size < 3 || size > 5 || !['words', 'numbers'].includes(mode)) return json({ error: 'Choose words or numbers and a 3×3, 4×4 or 5×5 card.' }, 400);
+  let pool;
+  if (mode === 'words') {
+    if (!Array.isArray(body.words)) return json({ error: 'Add a word list.' }, 400);
+    pool = [...new Map(body.words.map(value => typeof value === 'string' ? value.normalize('NFKC').trim().replace(/\s+/g, ' ') : '').filter(value => value && [...value].length <= 60).map(value => [value.toLocaleLowerCase(), value])).values()];
+    if (pool.length < size * size || pool.length > 100) return json({ error: `Add between ${size * size} and 100 different words or phrases for this grid.` }, 400);
+  } else {
+    const min = Number(body.min), max = Number(body.max);
+    if (!Number.isInteger(min) || !Number.isInteger(max) || min < 0 || max > 999 || max < min || max - min + 1 < size * size) return json({ error: `Choose a whole-number range with at least ${size * size} numbers (maximum 999).` }, 400);
+    pool = Array.from({ length: max - min + 1 }, (_, i) => String(min + i));
+  }
+  const drawOrder = shuffled(pool), now = new Date(), createdAt = now.toISOString(), expiresAt = new Date(now.getTime() + 3 * 60 * 60 * 1000).toISOString();
+  await env.DB.prepare('DELETE FROM bingo_rooms WHERE expires_at <= ?').bind(createdAt).run();
+  let code = '';
+  for (let attempt = 0; attempt < 6; attempt++) {
+    code = [...crypto.getRandomValues(new Uint8Array(6))].map(value => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[value % 32]).join('');
+    if (!await env.DB.prepare('SELECT code FROM bingo_rooms WHERE code = ?').bind(code).first()) break;
+    code = '';
+  }
+  if (!code) return json({ error: 'Could not create a game code. Please try again.' }, 503);
+  const hostToken = randomToken();
+  await env.DB.prepare('INSERT INTO bingo_rooms (code, mode, grid_size, draw_order_json, draw_count, host_token_hash, status, created_at, expires_at) VALUES (?, ?, ?, ?, 0, ?, \'open\', ?, ?)').bind(code, mode, size, JSON.stringify(drawOrder), await sha256(hostToken), createdAt, expiresAt).run();
+  return json({ code, hostToken, mode, size, poolSize: pool.length, expiresAt }, 201);
+}
+async function joinBingoRoom(request, env) {
+  const body = await readBody(request), code = String(body?.code || '').toUpperCase(), name = validDisplayName(body?.name);
+  if (!/^[A-HJ-NP-Z2-9]{6}$/.test(code)) return json({ error: 'Enter the six-character game code.' }, 400);
+  if (!name) return json({ error: 'Enter a name or nickname of up to 24 characters.' }, 400);
+  const room = await env.DB.prepare('SELECT code, grid_size, draw_order_json, status, expires_at FROM bingo_rooms WHERE code = ?').bind(code).first();
+  if (!room || room.status !== 'open' || room.expires_at <= new Date().toISOString()) return json({ error: 'That game code is not active. Ask the caller to check it.' }, 404);
+  const pool = JSON.parse(room.draw_order_json), card = shuffled(pool).slice(0, room.grid_size * room.grid_size), playerToken = randomToken(), playerId = crypto.randomUUID();
+  await env.DB.prepare('INSERT INTO bingo_players (player_id, room_code, display_name, card_json, player_token_hash, created_at) VALUES (?, ?, ?, ?, ?, ?)').bind(playerId, code, name, JSON.stringify(card), await sha256(playerToken), new Date().toISOString()).run();
+  return json({ code, playerId, playerToken, name, size: room.grid_size, card }, 201);
+}
+async function hostBingoStatus(request, env, code) {
+  const authorised = await authorisedRoom(request, env, code);
+  if (authorised.error) return json({ error: authorised.error }, authorised.status);
+  const { room } = authorised, order = JSON.parse(room.draw_order_json), drawn = order.slice(0, room.draw_count);
+  const [players, claims] = await Promise.all([
+    env.DB.prepare('SELECT COUNT(*) AS count FROM bingo_players WHERE room_code = ?').bind(code).first(),
+    env.DB.prepare('SELECT c.id, p.display_name AS name, c.line_label AS line, c.created_at AS createdAt FROM bingo_claims c JOIN bingo_players p ON p.player_id = c.player_id WHERE c.room_code = ? ORDER BY c.created_at ASC').bind(code).all()
+  ]);
+  return json({ code, drawn, poolSize: order.length, playerCount: Number(players?.count || 0), claims: claims.results || [] });
+}
+async function drawBingoItem(request, env, code) {
+  const authorised = await authorisedRoom(request, env, code);
+  if (authorised.error) return json({ error: authorised.error }, authorised.status);
+  const { room } = authorised, order = JSON.parse(room.draw_order_json), count = Number(room.draw_count);
+  if (count >= order.length) return json({ error: 'Every item in this game has been called.' }, 409);
+  const result = await env.DB.prepare('UPDATE bingo_rooms SET draw_count = ? WHERE code = ? AND draw_count = ? AND status = \'open\'').bind(count + 1, code, count).run();
+  if (!Number(result.meta?.changes || 0)) return json({ error: 'Another draw just happened. Refreshing the caller list.' }, 409);
+  return json({ item: order[count], drawn: order.slice(0, count + 1), poolSize: order.length });
+}
+async function submitBingoClaim(request, env, code) {
+  const body = await readBody(request), token = bearer(request);
+  if (!body || !Array.isArray(body.line) || body.line.some(value => !Number.isInteger(value))) return json({ error: 'Choose a row, column or diagonal from your card.' }, 400);
+  const room = await env.DB.prepare('SELECT code, grid_size, draw_order_json, draw_count, status, expires_at FROM bingo_rooms WHERE code = ?').bind(code).first();
+  if (!room || room.status !== 'open' || room.expires_at <= new Date().toISOString()) return json({ error: 'That game is no longer active.' }, 404);
+  const player = await env.DB.prepare('SELECT player_id, display_name, card_json, player_token_hash FROM bingo_players WHERE room_code = ?').bind(code).all();
+  let selected = null;
+  for (const candidate of player.results || []) if (constantTimeMatch(candidate.player_token_hash, await sha256(token))) { selected = candidate; break; }
+  if (!selected) return json({ error: 'Your player session has expired. Please rejoin the game.' }, 401);
+  const requested = [...body.line].sort((a, b) => a - b), line = bingoLines(room.grid_size).find(candidate => JSON.stringify([...candidate.cells].sort((a, b) => a - b)) === JSON.stringify(requested));
+  if (!line) return json({ error: 'That is not a complete line on this card.' }, 400);
+  const card = JSON.parse(selected.card_json), called = new Set(JSON.parse(room.draw_order_json).slice(0, room.draw_count).map(String));
+  if (line.cells.some(index => index < 0 || index >= card.length || !called.has(String(card[index])))) return json({ valid: false, message: 'That line does not match the items called so far.' });
+  const prior = await env.DB.prepare('SELECT id, line_label AS line FROM bingo_claims WHERE room_code = ? AND player_id = ?').bind(code, selected.player_id).first();
+  if (prior) return json({ valid: true, alreadySubmitted: true, line: prior.line });
+  const id = crypto.randomUUID(), createdAt = new Date().toISOString();
+  try {
+    await env.DB.prepare('INSERT INTO bingo_claims (id, room_code, player_id, line_label, created_at) VALUES (?, ?, ?, ?, ?)').bind(id, code, selected.player_id, line.label, createdAt).run();
+  } catch (error) {
+    if (!/unique|constraint/i.test(String(error?.message || error))) throw error;
+    const racedClaim = await env.DB.prepare('SELECT line_label AS line FROM bingo_claims WHERE room_code = ? AND player_id = ?').bind(code, selected.player_id).first();
+    if (!racedClaim) throw error;
+    return json({ valid: true, alreadySubmitted: true, line: racedClaim.line });
+  }
+  return json({ valid: true, line: line.label }, 201);
+}
 async function withinRateLimit(request, env) {
   const ip = request.headers.get('CF-Connecting-IP');
   if (!ip) return true;
@@ -87,12 +194,37 @@ async function withinRateLimit(request, env) {
 }
 
 export default {
+  async scheduled(_controller, env, context) {
+    context.waitUntil(env.DB.prepare('DELETE FROM bingo_rooms WHERE expires_at <= ?').bind(new Date().toISOString()).run());
+  },
   async fetch(request, env) {
     const cors = corsHeaders(request, env);
     if (!cors) return json({ error: 'Origin is not allowed.' }, 403);
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
     const url = new URL(request.url);
     try {
+      if (request.method === 'POST' && url.pathname === '/api/bingo/games') {
+        const response = await createBingoRoom(request, env); return new Response(response.body, { status: response.status, headers: { ...Object.fromEntries(response.headers), ...cors } });
+      }
+      if (request.method === 'POST' && url.pathname === '/api/bingo/join') {
+        const response = await joinBingoRoom(request, env); return new Response(response.body, { status: response.status, headers: { ...Object.fromEntries(response.headers), ...cors } });
+      }
+      let bingoMatch = url.pathname.match(/^\/api\/bingo\/host\/([A-HJ-NP-Z2-9]{6})$/);
+      if (bingoMatch && request.method === 'GET') {
+        const response = await hostBingoStatus(request, env, bingoMatch[1]); return new Response(response.body, { status: response.status, headers: { ...Object.fromEntries(response.headers), ...cors } });
+      }
+      if (bingoMatch && request.method === 'DELETE') {
+        const auth = await authorisedRoom(request, env, bingoMatch[1]); if (auth.error) return json({ error: auth.error }, auth.status, cors);
+        await env.DB.prepare('DELETE FROM bingo_rooms WHERE code = ?').bind(bingoMatch[1]).run(); return json({ ok: true }, 200, cors);
+      }
+      bingoMatch = url.pathname.match(/^\/api\/bingo\/host\/([A-HJ-NP-Z2-9]{6})\/draw$/);
+      if (bingoMatch && request.method === 'POST') {
+        const response = await drawBingoItem(request, env, bingoMatch[1]); return new Response(response.body, { status: response.status, headers: { ...Object.fromEntries(response.headers), ...cors } });
+      }
+      bingoMatch = url.pathname.match(/^\/api\/bingo\/player\/([A-HJ-NP-Z2-9]{6})\/claim$/);
+      if (bingoMatch && request.method === 'POST') {
+        const response = await submitBingoClaim(request, env, bingoMatch[1]); return new Response(response.body, { status: response.status, headers: { ...Object.fromEntries(response.headers), ...cors } });
+      }
       if (request.method === 'GET' && url.pathname === '/api/leaderboard') {
         const date = url.searchParams.get('date') || londonDate();
         if (!validDate(date)) return json({ error: 'Choose a valid date.' }, 400, cors);
