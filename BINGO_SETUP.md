@@ -4,7 +4,7 @@ The Bingo page uses the existing `bsl-daily-leaderboard` Cloudflare Worker and i
 
 ## What the service does
 
-- A host chooses a word list or a number range and a 3×3, 4×4, or 5×5 card.
+- A host chooses words from one or more lessons or topics, selects individual words or a random sample, enters a custom word list, or chooses a number range. The host also chooses a 3×3, 4×4, or 5×5 card.
 - The Worker creates a short join code and gives each student a shuffled card from that pool.
 - The host draws items one by one. Only the host screen receives and shows the drawn-item history, so students must watch and follow the caller in the room.
 - Students mark squares locally on their own device. When they press **Bingo!**, the Worker checks the selected row, column, or diagonal against that student’s server-stored card and the host’s called items.

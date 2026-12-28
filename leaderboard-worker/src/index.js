@@ -109,7 +109,7 @@ async function createBingoRoom(request, env) {
   if (mode === 'words') {
     if (!Array.isArray(body.words)) return json({ error: 'Add a word list.' }, 400);
     pool = [...new Map(body.words.map(value => typeof value === 'string' ? value.normalize('NFKC').trim().replace(/\s+/g, ' ') : '').filter(value => value && [...value].length <= 60).map(value => [value.toLocaleLowerCase(), value])).values()];
-    if (pool.length < size * size || pool.length > 100) return json({ error: `Add between ${size * size} and 100 different words or phrases for this grid.` }, 400);
+    if (pool.length < size * size || pool.length > 500) return json({ error: `Add between ${size * size} and 500 different words or phrases for this grid.` }, 400);
   } else {
     const min = Number(body.min), max = Number(body.max);
     if (!Number.isInteger(min) || !Number.isInteger(max) || min < 0 || max > 999 || max < min || max - min + 1 < size * size) return json({ error: `Choose a whole-number range with at least ${size * size} numbers (maximum 999).` }, 400);
@@ -159,29 +159,32 @@ async function drawBingoItem(request, env, code) {
 }
 async function submitBingoClaim(request, env, code) {
   const body = await readBody(request), token = bearer(request);
-  if (!body || !Array.isArray(body.line) || body.line.some(value => !Number.isInteger(value))) return json({ error: 'Choose a row, column or diagonal from your card.' }, 400);
+  const requestedLines = Array.isArray(body?.lines) ? body.lines : Array.isArray(body?.line) ? [body.line] : null;
+  if (!requestedLines?.length || requestedLines.length > 12 || requestedLines.some(candidate => !Array.isArray(candidate) || candidate.length > 5 || candidate.some(value => !Number.isInteger(value)))) return json({ error: 'Choose a row, column or diagonal from your card.' }, 400);
   const room = await env.DB.prepare('SELECT code, grid_size, draw_order_json, draw_count, status, expires_at FROM bingo_rooms WHERE code = ?').bind(code).first();
   if (!room || room.status !== 'open' || room.expires_at <= new Date().toISOString()) return json({ error: 'That game is no longer active.' }, 404);
   const player = await env.DB.prepare('SELECT player_id, display_name, card_json, player_token_hash FROM bingo_players WHERE room_code = ?').bind(code).all();
   let selected = null;
   for (const candidate of player.results || []) if (constantTimeMatch(candidate.player_token_hash, await sha256(token))) { selected = candidate; break; }
   if (!selected) return json({ error: 'Your player session has expired. Please rejoin the game.' }, 401);
-  const requested = [...body.line].sort((a, b) => a - b), line = bingoLines(room.grid_size).find(candidate => JSON.stringify([...candidate.cells].sort((a, b) => a - b)) === JSON.stringify(requested));
-  if (!line) return json({ error: 'That is not a complete line on this card.' }, 400);
+  const allLines = bingoLines(room.grid_size), checkedLines = requestedLines.map(values => { const requested = [...values].sort((a, b) => a - b); return allLines.find(candidate => JSON.stringify([...candidate.cells].sort((a, b) => a - b)) === JSON.stringify(requested)); });
+  if (checkedLines.some(line => !line)) return json({ error: 'That is not a complete line on this card.' }, 400);
   const card = JSON.parse(selected.card_json), called = new Set(JSON.parse(room.draw_order_json).slice(0, room.draw_count).map(String));
-  if (line.cells.some(index => index < 0 || index >= card.length || !called.has(String(card[index])))) return json({ valid: false, message: 'That line does not match the items called so far.' });
+  const missedByLine = checkedLines.map(line => ({ line, missed: line.cells.filter(index => index < 0 || index >= card.length || !called.has(String(card[index]))) }));
+  const winning = missedByLine.find(item => !item.missed);
+  if (!winning) return json({ valid: false, message: 'Signs not yet called.', missedIndices: [...new Set(missedByLine.flatMap(item => item.missed))] });
   const prior = await env.DB.prepare('SELECT id, line_label AS line FROM bingo_claims WHERE room_code = ? AND player_id = ?').bind(code, selected.player_id).first();
   if (prior) return json({ valid: true, alreadySubmitted: true, line: prior.line });
   const id = crypto.randomUUID(), createdAt = new Date().toISOString();
   try {
-    await env.DB.prepare('INSERT INTO bingo_claims (id, room_code, player_id, line_label, created_at) VALUES (?, ?, ?, ?, ?)').bind(id, code, selected.player_id, line.label, createdAt).run();
+    await env.DB.prepare('INSERT INTO bingo_claims (id, room_code, player_id, line_label, created_at) VALUES (?, ?, ?, ?, ?)').bind(id, code, selected.player_id, winning.line.label, createdAt).run();
   } catch (error) {
     if (!/unique|constraint/i.test(String(error?.message || error))) throw error;
     const racedClaim = await env.DB.prepare('SELECT line_label AS line FROM bingo_claims WHERE room_code = ? AND player_id = ?').bind(code, selected.player_id).first();
     if (!racedClaim) throw error;
     return json({ valid: true, alreadySubmitted: true, line: racedClaim.line });
   }
-  return json({ valid: true, line: line.label }, 201);
+  return json({ valid: true, line: winning.line.label }, 201);
 }
 async function withinRateLimit(request, env) {
   const ip = request.headers.get('CF-Connecting-IP');

@@ -7,7 +7,7 @@
  <title>Bingo · BSL Study Support</title>
  <link rel="icon" href="assets/brand/bsl-logo-204.png" type="image/png" sizes="204x204">
  <link rel="stylesheet" href="style.css?v=nav-label-desktop-2">
- <link rel="stylesheet" href="bingo.css?v=classroom-bingo-1">
+ <link rel="stylesheet" href="bingo.css?v=classroom-bingo-2">
 </head>
 <body class="bingo-page">
  <header class="site-header"><div class="wrap site-header-inner"><a class="brand-lockup" href="index.html" aria-label="BSL Study Support home"><img class="brand-icon" src="assets/brand/bsl-logo-204.png" alt=""><span class="brand-name">BSL Study Support</span></a><nav class="primary-nav" aria-label="Main navigation"><a class="primary-nav-link" href="index.html" aria-label="Study" title="Study"><span aria-hidden="true">📖</span><span class="nav-label-full">Study</span><span class="nav-label-short" aria-hidden="true">Study</span></a><a class="primary-nav-link" href="conversation.html" aria-label="Conversation" title="Conversation"><span aria-hidden="true">💬</span><span class="nav-label-full">Conversation</span><span class="nav-label-short" aria-hidden="true">Chat</span></a><a class="primary-nav-link" href="resources.html" aria-label="Resources" title="Resources"><svg class="primary-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h4v14H4zM10 5h4v14h-4zM16 5l4 14"/><path d="M3 19h13"/></svg><span class="nav-label-full">Resources</span><span class="nav-label-short" aria-hidden="true">Tools</span></a><a class="primary-nav-link" href="bingo.html" aria-label="Bingo" title="Bingo" aria-current="page"><span aria-hidden="true">🎱</span><span class="nav-label-full">Bingo</span><span class="nav-label-short" aria-hidden="true">Bingo</span></a><a class="primary-nav-link" href="history.html" aria-label="History" title="History"><span aria-hidden="true">⌛</span><span class="nav-label-full">History</span><span class="nav-label-short" aria-hidden="true">Dates</span></a></nav></div></header>
@@ -17,20 +17,27 @@
   <section id="bingo-lobby" class="bingo-panel" aria-labelledby="bingo-lobby-title">
    <h2 id="bingo-lobby-title">Start or join a game</h2>
    <div class="bingo-lobby-grid">
-    <form id="host-form" class="bingo-form">
-     <h3>Host a game</h3>
-     <label>What will you call?<select id="host-mode"><option value="words">Words</option><option value="numbers">Numbers</option></select></label>
-     <div id="word-options"><label for="word-list">Word list <span class="bingo-help">Put one word or short phrase on each line. Use at least as many items as the card has squares.</span></label><textarea id="word-list" rows="8" placeholder="HELLO&#10;FAMILY&#10;SCHOOL&#10;FRIEND" maxlength="4000"></textarea></div>
-     <div id="number-options" hidden><div class="bingo-inline-fields"><label for="number-min">From<input id="number-min" type="number" min="0" max="999" value="1"></label><label for="number-max">To<input id="number-max" type="number" min="1" max="999" value="30"></label></div><p class="bingo-help">Numbers are drawn once each from this range.</p></div>
-     <label for="grid-size">Card grid<select id="grid-size"><option value="3">3 × 3</option><option value="4" selected>4 × 4</option><option value="5">5 × 5</option></select></label>
-     <button class="bingo-button" type="submit">Host game</button>
-    </form>
     <form id="join-form" class="bingo-form">
      <h3>Join a game</h3>
      <label for="join-code">Game code<input id="join-code" maxlength="6" autocomplete="one-time-code" autocapitalize="characters" placeholder="ABC123" required></label>
      <label for="player-name">Name for the caller to see<input id="player-name" maxlength="24" autocomplete="nickname" placeholder="First name or nickname" required></label>
      <button class="bingo-button secondary" type="submit">Join game</button>
      <p class="bingo-help">Use a first name or nickname. No account is needed.</p>
+    </form>
+    <form id="host-form" class="bingo-form">
+     <h3>Host a game</h3>
+     <label for="host-mode">What will you call?<select id="host-mode"><option value="lesson" selected>Words from a lesson</option><option value="custom-words">Custom word list</option><option value="numbers">Numbers</option></select></label>
+     <div id="lesson-options" class="lesson-options">
+      <label for="lesson-level">Level<select id="lesson-level"><option value="1" selected>Level 1</option><option value="2">Level 2</option><option value="3">Level 3</option><option value="4">Level 4</option></select></label>
+      <fieldset class="lesson-group-picker"><legend>Choose one or more lessons or topics</legend><p class="bingo-help">Select multiple lessons to combine their words, for example Level 1 Lessons 2–4.</p><div id="lesson-groups" class="lesson-groups"></div></fieldset>
+      <fieldset class="word-pick-mode"><legend>Choose words</legend><label class="bingo-radio"><input type="radio" name="word-pick-mode" value="checklist" checked> Pick words from a checklist</label><label class="bingo-radio"><input type="radio" name="word-pick-mode" value="random"> Random sample</label></fieldset>
+      <div id="lesson-checklist-options"><div class="lesson-checklist-heading"><strong id="lesson-word-count">Choose lessons to load words.</strong><div><button id="select-all-lesson-words" class="text-button" type="button">Select all</button><button id="clear-lesson-words" class="text-button" type="button">Clear</button></div></div><div id="lesson-word-list" class="lesson-word-list" aria-label="Words available from selected lessons"></div></div>
+      <div id="random-lesson-options" hidden><label for="random-word-count">How many words?<input id="random-word-count" type="number" min="9" max="500" value="16"></label><p id="random-word-help" class="bingo-help">Words will be sampled from the selected lessons.</p></div>
+     </div>
+     <div id="custom-word-options" hidden><label for="word-list">Word list <span class="bingo-help">Put one word or short phrase on each line.</span></label><textarea id="word-list" rows="7" placeholder="HELLO&#10;FAMILY&#10;SCHOOL&#10;FRIEND" maxlength="24000"></textarea></div>
+     <div id="number-options" hidden><div class="bingo-inline-fields"><label for="number-min">From<input id="number-min" type="number" min="0" max="999" value="1"></label><label for="number-max">To<input id="number-max" type="number" min="1" max="999" value="30"></label></div><p class="bingo-help">Numbers are drawn once each from this range.</p></div>
+     <label for="grid-size">Card grid<select id="grid-size"><option value="3">3 × 3</option><option value="4" selected>4 × 4</option><option value="5">5 × 5</option></select></label>
+     <button id="host-submit" class="bingo-button" type="submit">Host game</button>
     </form>
    </div>
   </section>
@@ -46,11 +53,12 @@
    <div class="bingo-panel-heading"><div><p class="eyebrow">Your card</p><h2 id="player-title">Bingo card</h2></div></div>
    <p class="bingo-code-line">Game <strong id="player-code"></strong> · <span id="player-name-label"></span></p>
    <p>Listen and watch the caller. Tap each square when you hear or see that item. Your marked squares stay on this device.</p>
+   <p id="player-feedback" class="bingo-feedback" role="status" aria-live="polite">Mark a complete row, column or diagonal to check for Bingo.</p>
    <div id="player-card" class="player-card" role="group" aria-label="Your bingo card"></div>
-   <div class="player-actions"><p id="player-feedback" class="bingo-help" role="status" aria-live="polite">Mark a complete row, column or diagonal to check for Bingo.</p><button id="claim-bingo" class="bingo-button" type="button">Bingo!</button></div>
+   <div class="player-actions"><button id="claim-bingo" class="bingo-button" type="button">Bingo!</button></div>
   </section>
   <noscript><p class="bingo-status error">This tool needs JavaScript enabled.</p></noscript>
  </main>
- <script src="bingo-config.js"></script><script src="bingo.js?v=classroom-bingo-1"></script>
+ <script src="data/data.js?v=lesson-bingo-1"></script><script src="bingo-config.js"></script><script src="bingo.js?v=classroom-bingo-2"></script>
 </body>
 </html>
