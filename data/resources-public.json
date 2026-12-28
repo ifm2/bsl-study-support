@@ -10,7 +10,7 @@
   "categories": [
     {
       "id": "dictionaries",
-      "name": "Dictionaries (English to Sign)",
+      "name": "Dictionaries (English to BSL)",
       "description": "Look up English words and learn how to sign them in British Sign Language.",
       "icon": "📖",
       "sortOrder": 1
@@ -59,7 +59,7 @@
     },
     {
       "id": "sign-dictionaries",
-      "name": "Dictionaries (Sign to English)",
+      "name": "Dictionaries (BSL to English)",
       "description": "Find English meanings from BSL signs and sign features.",
       "icon": "🔎",
       "sortOrder": 2
