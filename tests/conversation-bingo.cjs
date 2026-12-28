@@ -18,13 +18,34 @@ const root=path.resolve(__dirname,'..');
   const page=await browser.newPage({viewport:{width:390,height:844}}),errors=[];
   page.on('pageerror',error=>errors.push(error.message));
   await page.goto(`${origin}/conversation.html`);
+  await page.waitForFunction(()=>document.querySelectorAll('.bingo-tile').length===16);
+  assert.equal(await page.locator('#bingo-grid-size').inputValue(),'4','grid size defaults to 4×4');
+  assert.equal(await page.locator('#track-multiples').isChecked(),false,'Track Multiples defaults off');
+  assert.equal(await page.locator('#bingo-score-setting').inputValue(),'off','Score defaults off');
+  assert.equal(await page.locator('#bingo-score').isHidden(),true,'score display is hidden by default');
+  assert.equal(await page.locator('.score-rule').isHidden(),true,'score guidance is hidden by default');
+  assert.equal(await page.locator('.bingo-toolbar-actions button').first().getAttribute('id'),'new-bingo-card');
+  assert.equal(await page.locator('.bingo-toolbar-actions button').nth(1).getAttribute('id'),'bingo-settings-toggle','settings cog is to the right of New card');
+  await page.locator('#bingo-settings-toggle').click();
+  assert.equal(await page.locator('#bingo-settings-panel').isVisible(),true,'cog opens the settings');
+  assert.equal(await page.locator('.repeat-add:not([hidden])').count(),0,'multiple-use buttons start hidden');
+  await page.check('#track-multiples');
+  assert.ok(await page.locator('.bingo-tile:not(.question-tile) .repeat-add:visible').count()>0,'Track Multiples shows the plus controls');
+  await page.selectOption('#bingo-score-setting','on');
+  assert.equal(await page.locator('#bingo-score').isVisible(),true,'Score On shows the score');
+  assert.equal(await page.locator('.score-rule').isVisible(),true,'Score On shows scoring guidance');
+  await page.selectOption('#bingo-grid-size','3');
+  await page.locator('#new-bingo-card').click();
+  assert.equal(await page.locator('.bingo-tile').count(),9,'3×3 setting creates nine cards');
+  await page.selectOption('#bingo-grid-size','5');
+  await page.locator('#new-bingo-card').click();
   await page.waitForFunction(()=>document.querySelectorAll('.bingo-tile').length===25);
   const cards=await page.locator('.bingo-tile').evaluateAll(tiles=>tiles.map(tile=>({
    label:tile.querySelector('.bingo-cell-front .bingo-card-text')?.textContent,
    emoji:tile.querySelector('.bingo-cell-front .bingo-card-emoji')?.textContent,
    backEmoji:tile.querySelector('.bingo-cell-back .bingo-card-emoji')?.textContent
   })));
-  assert.equal(cards.length,25,'completed Level 1 has a 5×5 board');
+  assert.equal(cards.length,25,'5×5 setting creates twenty-five cards');
   assert.ok(cards.every(card=>card.label&&card.emoji&&card.backEmoji===card.emoji),'each card has an emoji on both sides');
   assert.ok(cards.some(card=>card.label==='Explain a Sign'&&card.emoji==='💡'));
   assert.ok(cards.some(card=>card.label==='NMF (Non Manual Feature)'&&card.emoji==='😐'));
@@ -36,6 +57,10 @@ const root=path.resolve(__dirname,'..');
   assert.ok(cards.some(card=>card.label==='Home'&&card.emoji==='🏠'));
   assert.ok(cards.every(card=>card.label!=='Rooms at Home'&&card.label!=='Use of Placement'));
   assert.ok(cards.every(card=>card.label!=='New Vocab (learn a new sign)'&&card.label!=='Non-manual Feature'));
+  await page.locator('.bingo-tile:not(.question-tile) .bingo-cell').first().click();
+  assert.equal(await page.locator('#bingo-score').textContent(),'Score: 10','score setting counts skill use');
+  await page.selectOption('#bingo-score-setting','off');
+  assert.equal(await page.locator('#bingo-score').isHidden(),true,'Score Off hides the score');
   for(const width of [320,390,640,768,1280]){
    await page.setViewportSize({width,height:844});
    const layout=await page.locator('.question-tile').evaluate(tile=>{
@@ -49,6 +74,10 @@ const root=path.resolve(__dirname,'..');
    assert.ok(layout.sameRowHeights.every(height=>Math.abs(height-layout.outer.height)<1),`neighbor cards stretch to the question card's row height at ${width}px`);
    assert.ok(layout.scrollWidth<=width,`no page overflow at ${width}px`);
   }
+  await page.selectOption('#conversation-lesson','5');
+  const soloQuestions=await page.locator('.bingo-tile .bingo-cell-front .bingo-card-text').evaluateAll(nodes=>nodes.map(node=>({label:node.textContent,tile:node.closest('.bingo-tile')})).filter(item=>item.label.startsWith('Questions (')).map(item=>({label:item.label,emoji:item.tile.querySelector('.bingo-cell-front .bingo-card-emoji')?.textContent})));
+  assert.equal(soloQuestions.length,7,'early lesson shows the seven solo question cards');
+  assert.ok(soloQuestions.every(card=>card.emoji==='❓'),'all solo question cards use the question mark emoji');
   assert.deepEqual(errors,[]);
   console.log('PASS: renamed Conversation cards and emoji coverage on both card faces.');
  }finally{await browser.close();server.close();}

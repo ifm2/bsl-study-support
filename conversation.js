@@ -20,7 +20,6 @@
   'Feelings (Negative)':'🙁','Family':'👪','Days of Week':'📅','Months':'🗓️',
   'Classifier (shape / size with hands)':'🖐️'
  };
- const questionEmojis={What:'❓',Why:'🤔',How:'⚙️',When:'🕒',Who:'👤',Where:'📍',Which:'🧐'};
  const questionSkillLabels=questionWords.map(word=>'Questions ('+word+')');
  const questionSkillSet=new Set(questionSkillLabels);
  const skillLabels=skills.map(([label])=>label);
@@ -32,6 +31,12 @@
  const progress = document.getElementById('bingo-progress');
  const timerDisplay = document.getElementById('conversation-timer');
  const scoreDisplay = document.getElementById('bingo-score');
+ const scoreRule = document.querySelector('.score-rule');
+ const settingsToggleButton = document.getElementById('bingo-settings-toggle');
+ const settingsPanel = document.getElementById('bingo-settings-panel');
+ const trackMultiplesInput = document.getElementById('track-multiples');
+ const gridSizeSelect = document.getElementById('bingo-grid-size');
+ const scoreSettingSelect = document.getElementById('bingo-score-setting');
  const timerToggleButton = document.getElementById('timer-toggle');
  const hideTimerButton = document.getElementById('timer-hide');
  const timelineGraph = document.getElementById('timeline-graph');
@@ -44,7 +49,10 @@
  const toast = document.getElementById('game-toast');
  const confettiLayer = document.getElementById('confetti-layer');
  let orderedSkills = [];
- let boardSize = 5;
+ let boardSize = 4;
+ let requestedBoardSize = 4;
+ let trackMultiples = false;
+ let scoreEnabled = false;
  let lines = [];
  let skillCounts = new Map();
  let questionCounts = new Map();
@@ -98,7 +106,7 @@
  }
  function isQuestionCard(skill) { return typeof skill==='object'&&skill.id==='questions'; }
  function skillLabelAt(index) { const skill=orderedSkills[index];return isQuestionCard(skill)?skill.label:skill; }
- function emojiForSkill(skill,label) { if(isQuestionCard(skill)){const word=label.match(/^Questions \((.+)\)$/)?.[1];return word?questionEmojis[word]||'❔':'❔';}return skillEmojis[label]||'✨'; }
+ function emojiForSkill(skill,label) { if(isQuestionCard(skill)||questionSkillSet.has(label))return '❓';return skillEmojis[label]||'✨'; }
  function appendCardLabel(target,emoji,label) { const content=document.createElement('span');content.className='bingo-card-label';const icon=document.createElement('span');icon.className='bingo-card-emoji';icon.setAttribute('aria-hidden','true');icon.textContent=emoji;const text=document.createElement('span');text.className='bingo-card-text';text.textContent=label;content.append(icon,text);target.append(content); }
  function isComplete(index) { const skill=orderedSkills[index];return isQuestionCard(skill)?questionWords.every(word=>(questionCounts.get(word)||0)>0):(skillCounts.get(skill)||0)>0; }
  function completedSquareCount() {
@@ -121,6 +129,8 @@
   renderTimeline(false);
  }
  function updateScore() {
+  scoreDisplay.hidden=!scoreEnabled;
+  scoreRule.hidden=!scoreEnabled;
   scoreDisplay.textContent='Score: '+score;
  }
  function addEvent(label,type,skill,useCount) {
@@ -246,8 +256,9 @@
    button.disabled=isPaused||finishedAt!==null;
    button.setAttribute('aria-label',label+(isQuestion?' · '+questionWords.filter(word=>(questionCounts.get(word)||0)>0).length+' of 7 question words used':count?' · '+count+' uses':'')+(done?', complete':''));
    const controls=tile.querySelector('.repeat-controls'),counter=controls.querySelector('.repeat-count'),addButton=controls.querySelector('.repeat-add');
-   counter.textContent='×'+count;counter.hidden=count===0;
-   addButton.hidden=isQuestion;
+   counter.textContent='×'+count;counter.hidden=!trackMultiples||count===0;
+   controls.hidden=!trackMultiples;
+   addButton.hidden=isQuestion||!trackMultiples;
    addButton.disabled=isPaused||finishedAt!==null;
    addButton.setAttribute('aria-label','Log another '+label+' use');
    tile.querySelectorAll('.question-word-button').forEach(wordButton=>{const word=wordButton.dataset.word,wordCount=questionCounts.get(word)||0;wordButton.textContent=wordCount?word+' · '+wordCount:word;wordButton.disabled=isPaused||finishedAt!==null;wordButton.setAttribute('aria-label','Log '+word+(wordCount?' · '+wordCount+' uses':''));});
@@ -259,7 +270,7 @@
   const previous=skillCounts.get(label)||0;
   const count=previous+1;
   skillCounts.set(label,count);
-  score+=10;
+  if(scoreEnabled)score+=10;
   addEvent(label+(count>1?' (use '+count+')':''),count>1?'repeat':'skill',label,count);
   updateCardStates();
   renderTimeline();
@@ -268,7 +279,7 @@
  function addQuestionUse(word) {
   if(isPaused||finishedAt!==null)return;
   const previous=questionCounts.get(word)||0,count=previous+1;
-  questionCounts.set(word,count);score+=10;
+  questionCounts.set(word,count);if(scoreEnabled)score+=10;
   const key='Questions ('+word+')';
   addEvent(key+(count>1?' (use '+count+')':''),count>1?'repeat':'skill',key,count);
   updateCardStates();renderTimeline();processCompletedLines();
@@ -291,7 +302,7 @@
    if(isQuestion){const words=document.createElement('div');words.className='question-inline-words';words.setAttribute('role','group');words.setAttribute('aria-label','Log question words used');questionWords.forEach(word=>{const wordButton=document.createElement('button');wordButton.type='button';wordButton.className='question-word-button';wordButton.dataset.word=word;wordButton.textContent=word;wordButton.setAttribute('aria-label','Log '+word);wordButton.addEventListener('click',()=>addQuestionUse(word));words.append(wordButton)});tile.append(words)}
    const controls=document.createElement('div');controls.className='repeat-controls';
    const count=document.createElement('span');count.className='repeat-count';count.textContent='×'+useCountForSkill(index);count.hidden=useCountForSkill(index)===0;
-   const addButton=document.createElement('button');addButton.type='button';addButton.className='repeat-add';addButton.textContent='+';addButton.disabled=isPaused||finishedAt!==null;addButton.hidden=isQuestion;addButton.setAttribute('aria-label','Log another '+label+' use');addButton.addEventListener('click',()=>addSkillUse(label));
+   const addButton=document.createElement('button');addButton.type='button';addButton.className='repeat-add';addButton.textContent='+';addButton.disabled=isPaused||finishedAt!==null;addButton.hidden=isQuestion||!trackMultiples;addButton.setAttribute('aria-label','Log another '+label+' use');addButton.addEventListener('click',()=>addSkillUse(label));
    controls.append(count,addButton);tile.append(controls);grid.append(tile);
   });
   announceProgress();updateScore();
@@ -301,7 +312,7 @@
   values.forEach(value=>{const item=document.createElement('li');item.textContent=value;node.append(item)});
  }
  function openSummary() {
-  document.getElementById('summary-score').textContent='Final score: '+score+' points · Total conversation time: '+spokenTime(elapsedMs())+'.';
+  const summaryScore=document.getElementById('summary-score');summaryScore.hidden=!scoreEnabled;if(scoreEnabled)summaryScore.textContent='Final score: '+score+' points · Total conversation time: '+spokenTime(elapsedMs())+'.';
   const milestoneRows=[
    ['First row',milestones.row],
    ['First column',milestones.column],
@@ -330,7 +341,7 @@
  function finishGame(bingoAlreadyShown) {
   if (finishedAt!==null) return;
   finishedAt=performance.now();
-  score+=100;
+  if(scoreEnabled)score+=100;
   addEvent('Full House','finish');
   if (timerHandle!==null) { clearInterval(timerHandle); timerHandle=null; }
   updateTimerButtons();
@@ -339,7 +350,7 @@
   renderTimeline();
   clearTimeout(summaryHandle);
   const pause=bingoAlreadyShown?1100:0;
-  finishToastHandle=setTimeout(()=>showCelebration('FULL HOUSE! +100 points.'),pause);
+  finishToastHandle=setTimeout(()=>showCelebration(scoreEnabled?'FULL HOUSE! +100 points.':'FULL HOUSE!'),pause);
   summaryHandle=setTimeout(openSummary,pause+1500);
  }
  function processCompletedLines() {
@@ -349,13 +360,13 @@
   newly.forEach(line=>{
    completedLines.add(line.id);
    lineTimes.set(line.id,time);
-   score+=50;
+   if(scoreEnabled)score+=50;
    if (!milestones[line.type]) milestones[line.type]=line;
    addEvent(line.label+' complete','bingo');
   });
   renderTimeline();
   updateCardStates();
-  showCelebration('Bingo! '+newly.map(line=>line.label).join(', ')+' complete. +'+(newly.length*50)+' points.');
+  showCelebration('Bingo! '+newly.map(line=>line.label).join(', ')+' complete.'+(scoreEnabled?' +'+(newly.length*50)+' points.':''));
   if (completedSquareCount()===orderedSkills.length) finishGame(true);
  }
  function pauseSession() {
@@ -387,7 +398,8 @@
   const useGroupedQuestions=lesson>=1&&otherCards.length>=15;
   const questionCards=lesson<1?[]:useGroupedQuestions?[{id:'questions',label:'Questions'}]:questionSkillLabels;
   const available=[...otherCards,...questionCards];
-  boardSize=available.length>=25?5:available.length>=16?4:available.length>=9?3:Math.max(1,Math.floor(Math.sqrt(available.length)));
+  const availableGridSize=available.length>=25?5:available.length>=16?4:available.length>=9?3:Math.max(1,Math.floor(Math.sqrt(available.length)));
+  boardSize=Math.min(requestedBoardSize,availableGridSize);
   const cardTotal=boardSize*boardSize;
   orderedSkills=shuffled([...questionCards,...shuffled(otherCards).slice(0,Math.max(0,cardTotal-questionCards.length))]);
   lines=bingoLines(boardSize);
@@ -414,7 +426,7 @@
   timerHandle=setInterval(updateTimerDisplay,1000);
   heading.textContent='Level '+levelSelect.value+' Bingo · Lesson '+lessonSelect.value;
   const rule=document.querySelector('.bingo-rule');
-  rule.textContent='Bingo is '+boardSize+' completed cards in a row, column or diagonal.'+(orderedSkills.some(isQuestionCard)?' Use the buttons on the Questions card to log each question word.':'');
+  rule.textContent='Bingo is '+boardSize+' completed cards in a row, column or diagonal.'+(boardSize<requestedBoardSize?' Only a '+boardSize+'×'+boardSize+' grid is available at this lesson.':'')+(orderedSkills.some(isQuestionCard)?' Use the buttons on the Questions card to log each question word.':'');
   updateTimerButtons();
   updateTimerDisplay();
   renderGrid();
@@ -423,6 +435,10 @@
  for(let lesson=0;lesson<=13;lesson++){const option=document.createElement('option');option.value=String(lesson);option.textContent='Lesson '+lesson;lessonSelect.append(option)}
  const completeOption=document.createElement('option');completeOption.value='14';completeOption.textContent='Lesson 14 · completed course';completeOption.selected=true;lessonSelect.append(completeOption);
  document.getElementById('new-bingo-card').addEventListener('click',beginSession);
+ settingsToggleButton.addEventListener('click',()=>{const open=settingsPanel.hidden;settingsPanel.hidden=!open;settingsToggleButton.setAttribute('aria-expanded',String(open));});
+ trackMultiplesInput.addEventListener('change',()=>{trackMultiples=trackMultiplesInput.checked;updateCardStates();});
+ gridSizeSelect.addEventListener('change',()=>{requestedBoardSize=Number(gridSizeSelect.value);});
+ scoreSettingSelect.addEventListener('change',()=>{scoreEnabled=scoreSettingSelect.value==='on';updateScore();});
  levelSelect.addEventListener('change',()=>{heading.textContent='Level '+levelSelect.value+' Bingo · Lesson '+lessonSelect.value;});
  lessonSelect.addEventListener('change',beginSession);
  timerToggleButton.addEventListener('click',()=>isPaused?resumeSession():pauseSession());
