@@ -104,6 +104,45 @@
     return { correct, timeline: nextTimeline, correctPosition: actualPosition };
   }
 
+  function compactPlacementAttempts(previous, nextMessage) {
+    const messages = Array.isArray(previous) ? previous.map(String) : [];
+    let message = String(nextMessage || '').trim();
+    if (!message) return messages;
+    const between = message.match(/^Not between (.+) and (.+)$/);
+    if (between) {
+      const [, lowerYear, upperYear] = between;
+      const afterIndex = messages.indexOf(`Not after ${upperYear}`);
+      const beforeIndex = messages.indexOf(`Not before ${lowerYear}`);
+      if (afterIndex >= 0) {
+        messages.splice(afterIndex, 1);
+        message = `Not after ${lowerYear}`;
+      } else if (beforeIndex >= 0) {
+        messages.splice(beforeIndex, 1);
+        message = `Not before ${upperYear}`;
+      }
+    }
+    const bound = message.match(/^Not (after|before) (.+)$/);
+    if (bound) {
+      const [, direction, year] = bound;
+      const prefix = `Not ${direction} `;
+      const existingIndex = messages.findIndex(item => item.startsWith(prefix));
+      if (existingIndex >= 0) {
+        const previousYear = messages[existingIndex].slice(prefix.length);
+        const currentNumber = Number(year);
+        const previousNumber = Number(previousYear);
+        if (Number.isFinite(currentNumber) && Number.isFinite(previousNumber)) {
+          const tighter = direction === 'after' ? currentNumber < previousNumber : currentNumber > previousNumber;
+          if (tighter) messages[existingIndex] = message;
+        } else if (messages[existingIndex] !== message) {
+          messages.push(message);
+        }
+        return messages;
+      }
+    }
+    if (!messages.includes(message)) messages.push(message);
+    return messages;
+  }
+
   function getLondonDate(now = new Date()) {
     const parts = new Intl.DateTimeFormat('en-CA', {
       timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit'
@@ -285,7 +324,7 @@
 
   root.BSLHistoryGame = {
     LENGTHS, DEFAULT_THRESHOLDS, STORAGE_KEY, STORAGE_VERSION,
-    eligibleCards, yearPrecisionCards, selectDeck, selectTimelineDeck, scoreYearGuess, createTimeline, insertionIsCorrect, placeCard,
+    eligibleCards, yearPrecisionCards, selectDeck, selectTimelineDeck, scoreYearGuess, createTimeline, insertionIsCorrect, placeCard, compactPlacementAttempts,
     getLondonDate, createDailyDeck, filterDailyCards, emptyProgress, getProgress, saveProgress, resetProgress,
     recordYearGuess, recordGameCompleted, recordCardAttempt, recordPlacement, recordDailyCompletion, setPreference, recordDailyResult
   };
