@@ -113,7 +113,10 @@ async function createBingoRoom(request, env) {
   } else {
     const min = Number(body.min), max = Number(body.max);
     if (!Number.isInteger(min) || !Number.isInteger(max) || min < 0 || max > 999 || max < min || max - min + 1 < size * size) return json({ error: `Choose a whole-number range with at least ${size * size} numbers (maximum 999).` }, 400);
-    pool = Array.from({ length: max - min + 1 }, (_, i) => String(min + i));
+    const range = Array.from({ length: max - min + 1 }, (_, i) => String(min + i));
+    const poolSize = body.poolSize === undefined ? range.length : Number(body.poolSize);
+    if (!Number.isInteger(poolSize) || poolSize < size * size || poolSize > range.length) return json({ error: `Choose a game pace that uses between ${size * size} and ${range.length} numbers from this range.` }, 400);
+    pool = shuffled(range).slice(0, poolSize);
   }
   const drawOrder = shuffled(pool), now = new Date(), createdAt = now.toISOString(), expiresAt = new Date(now.getTime() + 3 * 60 * 60 * 1000).toISOString();
   await env.DB.prepare('DELETE FROM bingo_rooms WHERE expires_at <= ?').bind(createdAt).run();
