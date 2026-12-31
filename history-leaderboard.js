@@ -68,9 +68,12 @@
     status.textContent = 'Loading this week’s scores…';
     try {
       const result = await request(`/api/leaderboard/weekly?date=${encodeURIComponent(date)}`);
-      showWeeklyScores(result.scores || []); status.textContent = '';
+      const scores = result.scores || [];
+      showWeeklyScores(scores); status.textContent = '';
+      return scores;
     } catch (error) {
       status.textContent = error.message || 'Could not load the weekly leaderboard.';
+      return null;
     }
   }
   function prepare(result) {
@@ -91,8 +94,24 @@
     button.disabled = true; $('daily-score-submit-status').textContent = 'Submitting score…';
     try {
       const result = await request('/api/scores', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...pendingResult, name, browserId: browserId() }) });
-      showScores(result.scores || []); setStatuses(''); $('daily-score-submit-status').textContent = 'Your score is on today’s public leaderboard.';
-      refreshWeekly(pendingResult.date);
+      showScores(result.scores || []); setStatuses('');
+      const form = $('daily-score-form');
+      form.hidden = true;
+      form.previousElementSibling.hidden = true;
+      form.previousElementSibling.previousElementSibling.textContent = 'Leaderboard updated';
+      const weeklyScores = await refreshWeekly(pendingResult.date);
+      const weeklyPanel = $('daily-results-weekly-board');
+      weeklyPanel.hidden = false;
+      if (weeklyScores) {
+        renderScores($('daily-results-weekly-list'), weeklyScores, 'No scores submitted this week yet.', true);
+        const onWeeklyBoard = weeklyScores.some(score => score.name === name && Number(score.score) === Number(pendingResult.score) && score.date === pendingResult.date);
+        $('daily-score-submit-status').textContent = onWeeklyBoard
+          ? 'Your score is on today’s leaderboard and the Weekly Top 5. The Weekly Top 5 is also shown below.'
+          : 'Your score is on today’s leaderboard, but not in the Weekly Top 5. The Weekly Top 5 is shown below.';
+      } else {
+        $('daily-results-weekly-status').textContent = 'Could not load the weekly leaderboard. Scroll up to view the scoreboard.';
+        $('daily-score-submit-status').textContent = 'Your score is on today’s leaderboard. Scroll up to view today’s and weekly scoreboards.';
+      }
       $('daily-public-board').open = true;
     } catch (error) {
       $('daily-score-submit-status').textContent = error.message || 'Could not submit the score.';

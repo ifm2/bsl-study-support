@@ -71,3 +71,5 @@
 .settings-cog{display:grid;width:44px;height:44px;min-height:44px;place-items:center;padding:0;font-size:23px;line-height:1}
 .timeline-heading{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
 .timeline-heading #game-progress{margin:0 0 0 auto;font-size:12px}
+
+.daily-leaderboard-submit form[hidden],.daily-leaderboard-submit p[hidden]{display:none}
