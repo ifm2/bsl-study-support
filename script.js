@@ -254,20 +254,21 @@ function chooseLesson(lesson) {
 }
 function setStudyMode(mode) {
  if(studyMode===mode) return;
+ const resumePractice=studyMode==='dictionary'&&mode==='practice'&&practiceRows!==null;
  const leavingMasterQuiz=studyMode==='master-quiz';
  if(leavingMasterQuiz && mode==='dictionary') {
   window.location.reload();
   return;
  }
  if(studyMode==='master-quiz')resetMasterQuiz();
- if(mode==='practice') {
+ if(mode==='practice'&&!resumePractice) {
   currentLevel=Number($('level-nav').value);
   currentLesson=[2,4].includes(currentLevel) ? $('lesson-nav').value : Number($('lesson-nav').value);
   practiceCategory='';
   $('search').value='';
   resetPractice();
  }
- studyMode=mode; answerRevealed=false;
+ studyMode=mode; if(!resumePractice&&studyMode!=='dictionary')answerRevealed=false;
  for(const name of ['dictionary','practice','master-quiz']) {
   $('study-'+name).classList.toggle('active',name===mode);
   $('study-'+name).setAttribute('aria-pressed',String(name===mode));
@@ -282,7 +283,7 @@ function setStudyMode(mode) {
  $('category-nav').hidden=mode==='master-quiz';
  $('stats').hidden=mode==='master-quiz';
  if(mode!=='master-quiz')resetMasterQuiz();
- if(mode==='practice')chooseLesson(currentLesson);
+ if(mode==='practice'&&!resumePractice)chooseLesson(currentLesson);
  else render();
 }
 function setPlaybackMode(mode) {
