@@ -18,6 +18,11 @@
     return date.toISOString().slice(0, 10);
   }
 
+  function formatDate(dateKey) {
+    const key = validDateKey(dateKey);
+    return key ? `${key.slice(8, 10)}-${key.slice(5, 7)}-${key.slice(0, 4)}` : String(dateKey || '');
+  }
+
   function normalizeResult(raw) {
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
     const score = Number(raw.score);
@@ -87,7 +92,7 @@
     const url = String(siteUrl || DEFAULT_SITE_URL).trim();
     return [
       'Deaf History Challenge · Daily Challenge',
-      `Date: ${summary.date || String(dateKey || '')}`,
+      `Date: ${formatDate(summary.date || dateKey)}`,
       `Today: ${scoreLine(today)}`,
       scoreBoard(today) ? `Score board: ${scoreBoard(today)}` : '',
       `Yesterday: ${scoreLine(summary.yesterday)}`,
@@ -116,8 +121,8 @@
       const colour = square === '🟩' ? '#27764f' : square === '🟨' ? '#d49a24' : '#e7eeeb';
       return `<rect x="${120 + index * 176}" y="880" width="136" height="136" rx="24" fill="${colour}"/>`;
     }).join('');
-    return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920"><rect width="1080" height="1920" fill="#f3f7f5"/><rect x="48" y="48" width="984" height="1824" rx="48" fill="#fff" stroke="#cbded7" stroke-width="4"/><text x="96" y="210" fill="#173e4c" font-family="Arial, sans-serif" font-size="42" font-weight="700">DEAF HISTORY CHALLENGE</text><text x="96" y="310" fill="#167678" font-family="Arial, sans-serif" font-size="34">DAILY CHALLENGE · ${xmlEscape(summary.date || String(dateKey || ''))}</text><text x="96" y="610" fill="#173e4c" font-family="Arial, sans-serif" font-size="52" font-weight="700">TODAY’S SCORE</text><text x="96" y="770" fill="#167678" font-family="Arial, sans-serif" font-size="118" font-weight="800">${xmlEscape(score)}</text>${blocks}<text x="96" y="1160" fill="#31535a" font-family="Arial, sans-serif" font-size="38">7-day average: ${xmlEscape(average)}</text><text x="96" y="1240" fill="#31535a" font-family="Arial, sans-serif" font-size="38">Streak: ${summary.currentStreak} day${summary.currentStreak === 1 ? '' : 's'}</text><text x="96" y="1580" fill="#173e4c" font-family="Arial, sans-serif" font-size="30">Play today’s challenge:</text><text x="96" y="1640" fill="#167678" font-family="Arial, sans-serif" font-size="25">${safeUrl}</text><text x="96" y="1745" fill="#657b78" font-family="Arial, sans-serif" font-size="24">No card answers included · Share your result</text></svg>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920"><rect width="1080" height="1920" fill="#f3f7f5"/><rect x="48" y="48" width="984" height="1824" rx="48" fill="#fff" stroke="#cbded7" stroke-width="4"/><text x="96" y="210" fill="#173e4c" font-family="Arial, sans-serif" font-size="42" font-weight="700">DEAF HISTORY CHALLENGE</text><text x="96" y="310" fill="#167678" font-family="Arial, sans-serif" font-size="34">DAILY CHALLENGE · ${xmlEscape(formatDate(summary.date || dateKey))}</text><text x="96" y="610" fill="#173e4c" font-family="Arial, sans-serif" font-size="52" font-weight="700">TODAY’S SCORE</text><text x="96" y="770" fill="#167678" font-family="Arial, sans-serif" font-size="118" font-weight="800">${xmlEscape(score)}</text>${blocks}<text x="96" y="1160" fill="#31535a" font-family="Arial, sans-serif" font-size="38">7-day average: ${xmlEscape(average)}</text><text x="96" y="1240" fill="#31535a" font-family="Arial, sans-serif" font-size="38">Streak: ${summary.currentStreak} day${summary.currentStreak === 1 ? '' : 's'}</text><text x="96" y="1580" fill="#173e4c" font-family="Arial, sans-serif" font-size="30">Play today’s challenge:</text><text x="96" y="1640" fill="#167678" font-family="Arial, sans-serif" font-size="25">${safeUrl}</text><text x="96" y="1745" fill="#657b78" font-family="Arial, sans-serif" font-size="24">No card answers included · Share your result</text></svg>`;
   }
 
-  root.BSLHistoryDailyStats = Object.freeze({ summarize, shareText, shiftDateKey, whatsappUrl, storySvg });
+  root.BSLHistoryDailyStats = Object.freeze({ summarize, shareText, shiftDateKey, formatDate, whatsappUrl, storySvg });
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -9,6 +9,10 @@
     const get = key => parts.find(part => part.type === key)?.value || '';
     return `${get('year')}-${get('month')}-${get('day')}`;
   }
+  function displayDate(value) {
+    const match = String(value || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    return match ? `${match[3]}-${match[2]}-${match[1]}` : String(value || '');
+  }
   function browserId() {
     const key = 'bslDailyLeaderboardBrowserId';
     try {
@@ -37,8 +41,8 @@
     scores.forEach(score => {
       const item = document.createElement('li');
       const name = document.createElement('strong'); name.textContent = score.name;
-      const date = includeDate && score.date ? ` · ${score.date}` : '';
-      const legacySixCardCount=Number(score.total)===6;const shownCorrect=Math.max(0,Number(score.correct)-(legacySixCardCount?1:0));const shownTotal=legacySixCardCount?5:Number(score.total);const detail = document.createElement('span'); detail.textContent = ` — ${Number(score.score).toFixed(1)} / ${shownTotal.toFixed(1)} points · ${shownCorrect} of ${shownTotal} correct${date}`;
+      const date = includeDate && score.date ? ` · ${displayDate(score.date)}` : '';
+      const detail = document.createElement('span'); detail.textContent = ` — ${Number(score.score).toFixed(1)} points${date}`;
       item.append(name, detail); list.append(item);
     });
   }
@@ -122,7 +126,7 @@
     const date = londonDate();
     $('daily-public-board').hidden = false;
     $('daily-public-board').open = true;
-    $('daily-public-board-date').textContent = `· ${date}`;
+    $('daily-public-board-date').textContent = `· ${displayDate(date)}`;
     $('daily-score-form').addEventListener('submit', submit);
     refresh(date);
     refreshWeekly(date);

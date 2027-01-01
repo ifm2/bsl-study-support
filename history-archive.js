@@ -6,7 +6,7 @@
   const monthDate = key => new Date(`${key}-01T12:00:00.000Z`);
   const monthKey = date => `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, '0')}`;
   const monthLabel = key => new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(monthDate(key));
-  const dateLabel = key => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${key}T12:00:00.000Z`));
+  const dateLabel = key => window.BSLHistoryDailyStats?.formatDate(key) || key;
   function scoreBand(score) {
     if (score >= 5) return { className: 'archive-green', label: 'Perfect score' };
     if (score >= 4) return { className: 'archive-yellow', label: 'High score' };
