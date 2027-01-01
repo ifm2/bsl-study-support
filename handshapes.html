@@ -7,7 +7,7 @@
  <title>About Handshapes · BSL Study Support</title>
  <link rel="icon" href="assets/brand/bsl-logo-204.png" type="image/png" sizes="204x204">
  <link rel="stylesheet" href="style.css">
- <link rel="stylesheet" href="tools.css">
+ <link rel="stylesheet" href="tools.css?v=handshape-practice-1">
 </head>
 <body>
  <header class="site-header"><div class="wrap site-header-inner"><a class="brand-lockup" href="index.html" aria-label="BSL Study Support home"><img class="brand-icon" src="assets/brand/bsl-logo-204.png" alt=""><span class="brand-name">BSL Study Support</span></a><nav class="primary-nav" aria-label="Main navigation">
@@ -20,9 +20,15 @@
   <p class="tools-eyebrow">BSL BASICS</p><h1>About Handshapes</h1>
   <p class="handshapes-lead">Handshape describes the shape or configuration of the hand(s) used to make a sign. It is one part of a sign, alongside where the sign is made, how it moves, hand orientation and non-manual features such as facial expression. Changing even one of these can alter a sign's meaning.</p>
   <section class="handshape-panel"><h2>What to notice when learning a sign</h2><ul><li>Which fingers are extended, bent or folded.</li><li>Where the thumb sits and whether it touches another finger.</li><li>Whether one or both hands are used, and whether their shapes match.</li></ul><p>When learning a sign, watch the whole movement and context as well as the handshape. Signs can vary between people and regions, so use your course materials and tutor’s guidance for the version you are learning.</p></section>
-  <section class="handshape-panel"><h2>Learn the common Handshapes</h2><p>Resources coming soon.</p></section>
+  <section class="handshape-panel handshape-learning-panel"><h2>Learn the common Handshapes</h2>
+   <div class="handshape-learning-tabs" role="group" aria-label="Choose how to learn handshapes"><button id="handshape-tab-study" type="button" data-handshape-view="study" aria-pressed="true">Study</button><button id="handshape-tab-practice" type="button" data-handshape-view="practice" aria-pressed="false">Practice</button></div>
+   <section id="handshape-study-panel" class="handshape-learning-view" aria-labelledby="handshape-tab-study"><p id="handshape-study-position" class="handshape-learning-progress"></p><div id="handshape-study-card" class="handshape-study-card"></div><div class="handshape-card-controls"><button id="handshape-study-prev" type="button" class="secondary">Previous</button><button id="handshape-study-next" type="button">Next</button></div></section>
+   <section id="handshape-practice-panel" class="handshape-learning-view" aria-labelledby="handshape-tab-practice" hidden><div id="handshape-quiz-question"><p id="handshape-quiz-progress" class="handshape-learning-progress" aria-live="polite"></p><div id="handshape-quiz-art" class="handshape-quiz-art"></div><h3>What is the name of this handshape?</h3><div id="handshape-quiz-options" class="handshape-quiz-options" role="group" aria-label="Handshape name choices"></div><p id="handshape-quiz-feedback" class="handshape-quiz-feedback" role="status" aria-live="polite"></p><button id="handshape-quiz-next" type="button" hidden>Next question</button></div><div id="handshape-quiz-results" class="handshape-quiz-results" hidden><h3>Practice complete</h3><p id="handshape-quiz-score"></p><button id="handshape-quiz-restart" type="button">Try again</button></div></section>
+   <p class="handshape-source">Handshape names and formation notes are adapted from <a href="https://accessbsl.com/21-handshapes-sign-language-bsl/" target="_blank" rel="noopener noreferrer">Access BSL’s guide to 21 handshapes</a>. The illustrations here are original, simplified study diagrams; handshape use can vary by sign and region.</p>
+  </section>
   <p class="tools-back"><a href="tools.html">← Back to Tools</a></p>
   <footer class="site-footer"><p class="copyright-notice">Copyright © 2026 ifm2.</p></footer>
  </main>
+ <script src="handshape-learning.js?v=handshape-practice-1"></script>
 </body>
 </html>
