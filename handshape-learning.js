@@ -38,7 +38,7 @@
     if (!filename) return '';
     return `<img class="handshape-illustration" src="assets/handshapes/${filename}" alt="Anime-style illustration of ${shape.name.toLowerCase()} handshape">`;
   }
-  let studyIndex = 0, quizDeck = [], quizIndex = 0, quizScore = 0, answered = false;
+  let quizDeck = [], quizIndex = 0, quizScore = 0, answered = false;
   function shuffle(items) {
     const copy = [...items];
     for (let i = copy.length - 1; i > 0; i--) {
@@ -47,17 +47,17 @@
     }
     return copy;
   }
-  const studyCard = $('handshape-study-card'), studyPosition = $('handshape-study-position');
+  const studyCard = $('handshape-study-card');
   function showStudy() {
-    const shape = shapes[studyIndex];
-    studyPosition.textContent = `Handshape ${studyIndex + 1} of ${shapes.length}`;
+    if (!studyCard) return;
     studyCard.replaceChildren();
-    const art = document.createElement('div'); art.className = 'handshape-art'; art.innerHTML = illustration(shape);
-    const name = document.createElement('h3'); name.textContent = shape.name;
-    const description = document.createElement('p'); description.textContent = shape.description;
-    studyCard.append(art, name, description);
-    $('handshape-study-prev').disabled = studyIndex === 0;
-    $('handshape-study-next').disabled = studyIndex === shapes.length - 1;
+    shapes.forEach(shape => {
+      const card = document.createElement('article'); card.className = 'handshape-study-card';
+      const art = document.createElement('div'); art.className = 'handshape-art'; art.innerHTML = illustration(shape);
+      const name = document.createElement('h3'); name.textContent = shape.name;
+      const description = document.createElement('p'); description.textContent = shape.description;
+      card.append(art, name, description); studyCard.append(card);
+    });
   }
   function startQuiz() {
     quizDeck = shuffle(shapes); quizIndex = 0; quizScore = 0;
@@ -100,8 +100,6 @@
     $('handshape-study-panel').hidden = practice; $('handshape-practice-panel').hidden = !practice;
     if (practice && !quizDeck.length) startQuiz();
   }));
-  $('handshape-study-prev').addEventListener('click', () => { if (studyIndex > 0) studyIndex--; showStudy(); });
-  $('handshape-study-next').addEventListener('click', () => { if (studyIndex < shapes.length - 1) studyIndex++; showStudy(); });
   $('handshape-quiz-next').addEventListener('click', () => { quizIndex++; showQuestion(); });
   $('handshape-quiz-restart').addEventListener('click', startQuiz);
   showStudy();
