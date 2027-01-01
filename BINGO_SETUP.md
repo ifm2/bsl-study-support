@@ -9,6 +9,7 @@ The Bingo page uses the existing `bsl-daily-leaderboard` Cloudflare Worker and i
 - The Worker creates a short join code and gives each student a shuffled card from that pool.
 - The host draws items one by one. Only the host screen receives and shows the drawn-item history, so students must watch and follow the caller in the room.
 - Students mark squares locally on their own device. When they press **Bingo!**, the Worker checks the selected row, column, or diagonal against that student’s server-stored card and the host’s called items.
+- Claim validation reads the primary D1 session so a recently committed caller draw is visible to an immediate Bingo check.
 - The host page checks for claims every 2 seconds and shows valid claims by the name or nickname supplied when joining.
 - Player pages check game status every 2 seconds. When the host ends a game, each player is returned to the join form and can join another game.
 - When the host ends a game, the room is marked closed and its student cards and claims are deleted immediately. The small closed-room status record expires after three hours; a daily Worker schedule deletes expired room records. Expired rooms are also cleaned up when a new game is created.
