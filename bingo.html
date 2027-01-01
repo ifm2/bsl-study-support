@@ -43,6 +43,8 @@
      <div id="custom-word-options" hidden><label for="word-list">Word list <span class="bingo-help">Put one word or short phrase on each line.</span></label><textarea id="word-list" rows="7" placeholder="HELLO&#10;FAMILY&#10;SCHOOL&#10;FRIEND" maxlength="24000"></textarea></div>
      <div id="number-options" hidden><div class="bingo-inline-fields"><label for="number-min">From<input id="number-min" type="number" min="0" max="999" value="1"></label><label for="number-max">To<input id="number-max" type="number" min="1" max="999" value="60"></label></div><p class="bingo-help">Numbers are drawn once each from this range; game pace decides how many unique numbers enter the caller pool.</p></div>
      <label for="grid-size">Card grid<select id="grid-size"><option value="3">3 × 3</option><option value="4" selected>4 × 4</option><option value="5">5 × 5</option></select></label>
+     <label for="late-join-policy">Late-join card marking<select id="late-join-policy"><option value="all" selected>Mark all previously called matching items</option><option value="half">Mark about half of previously called matching items</option><option value="none">Do not mark previous calls</option></select></label>
+     <p class="bingo-help">This applies when a student joins after the first item has been called.</p>
      <button id="host-submit" class="bingo-button" type="submit">Host game</button>
     </form>
    </div>
@@ -51,6 +53,7 @@
    <div class="bingo-panel-heading"><div><p class="eyebrow">Caller screen</p><h2 id="host-title">Host game</h2></div><button id="host-end-game" class="bingo-button quiet" type="button">End game</button></div>
    <p class="bingo-code-line">Students join with code <strong id="host-code"></strong></p>
    <p id="host-player-count" class="bingo-help"></p>
+   <section id="host-late-join-notice" class="host-late-join-notice" hidden role="status" aria-live="polite"><p id="host-late-join-text"></p><button id="host-late-join-dismiss" class="text-button" type="button">Dismiss</button></section>
    <details id="host-settings" class="host-settings" open><summary>Game settings</summary><dl id="host-settings-values" class="host-settings-values"></dl></details>
    <div class="caller-card"><p id="caller-label">Ready to call</p><div id="caller-current" class="caller-current" aria-live="polite">—</div><button id="draw-next" class="bingo-button" type="button">Draw next item</button></div>
    <section class="called-history" aria-labelledby="reference-title"><h3 id="reference-title">Ordered caller grid</h3><p class="bingo-help">Called items are crossed out. Read the remaining items in order as you sign or call them.</p><ol id="host-reference-grid" class="host-reference-grid"></ol></section>
@@ -73,6 +76,6 @@
   <noscript><p class="bingo-status error">This tool needs JavaScript enabled.</p></noscript>
  <footer class="site-footer"><p class="copyright-notice">Copyright © 2026 ifm2. <span class="site-last-updated" data-site-last-updated>Last updated: checking GitHub…</span></p></footer>
  </main>
- <script src="data/data.js?v=lesson-bingo-1"></script><script src="bingo-config.js"></script><script src="bingo.js?v=caller-grid-late-join-1"></script>
+ <script src="data/data.js?v=lesson-bingo-1"></script><script src="bingo-config.js"></script><script src="bingo.js?v=late-join-policies-1"></script>
 <script src="site-footer.js?v=last-updated-1"></script></body>
 </html>

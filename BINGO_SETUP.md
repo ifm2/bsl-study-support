@@ -7,7 +7,7 @@ The Bingo page uses the existing `bsl-daily-leaderboard` Cloudflare Worker and i
 - A host chooses words from one or more lessons or topics, selects individual words or a random sample, enters a custom word list, or chooses a number range. The host also chooses a 3×3, 4×4, or 5×5 card.
 - For lesson vocabulary, the host can group by lesson or topic, then choose checklist-eligible words or a random sample. Fast, Medium, and Slow pace apply to lesson words, custom word lists, and number ranges; they build caller pools of about 1×, 2×, or 3.5× the card size (16, 32, or 56 items for a 4×4 card).
 - The Worker creates a short join code and gives each student a shuffled card from that pool.
-- A student joining after calls have started receives the usual full-size card. Any card items that match items already called are pre-marked; the page tells them how many were marked. They continue marking later calls as usual.
+- The host chooses whether late joiners receive all matching previous calls pre-marked, about half selected randomly, or none. Late joiners keep a full-size card, and the host is alerted by name when someone joins after calling starts.
 - The host draws items one by one. Only the host screen receives and shows the drawn-item history, so students must watch and follow the caller in the room.
 - The host has an ordered, numbered reference grid of the game pool with called items crossed out, plus the selected game setup and pace in the host view.
 - Students mark squares locally on their own device. When they press **Bingo!**, the Worker checks the selected row, column, or diagonal against that student’s server-stored card and the host’s called items.
@@ -28,7 +28,7 @@ Your account, D1 database, API token, GitHub Actions secrets, and leaderboard Wo
 
 1. Save and push the website changes to the repository’s `main` branch. The existing **Deploy Daily Challenge leaderboard** workflow already runs when files under `leaderboard-worker/` change.
 2. In GitHub, open the repository’s **Actions** tab and select **Deploy Daily Challenge leaderboard**. If the automatic run has not started, choose **Run workflow** and confirm the `main` branch.
-3. Open the run and wait for the green **Success** status. Its migration step should apply `0002_create_classroom_bingo.sql`, and the deploy step should publish the Worker. The existing Worker URL remains the same.
+3. Open the run and wait for the green **Success** status. Its migration step should apply `0003_bingo_late_join_policy.sql` along with any earlier unapplied migrations, and the deploy step should publish the Worker. The existing Worker URL remains the same.
 4. Open the published site’s **Bingo** tab. Create a small test game with at least nine words, then open the site in a second browser or device and join using its code.
 5. On the host screen, draw items. On the student screen, mark squares and try a claim. A claim should appear on the host within about two seconds. End the test game from the host screen; that deletes its room data.
 
@@ -39,9 +39,9 @@ If the Action run fails, open the first failed step. This change needs the exist
 ## Endpoints added
 
 - `POST /api/bingo/games` — create a word or number game.
-- `POST /api/bingo/join` — join with a room code and receive a full-size shuffled card with indices for already-called items that match it.
+- `POST /api/bingo/join` — join with a room code and receive a full-size shuffled card plus the matching pre-marked indices based on the host’s late-join policy.
 - `POST /api/bingo/host/{code}/draw` — draw the next item; host token required.
-- `GET /api/bingo/host/{code}` — get called-item history, the ordered game pool, player count, valid claims, and unclaimed Bingo opportunities; host token required.
+- `GET /api/bingo/host/{code}` — get called-item history, the ordered game pool, player count, late joiners, late-join policy, valid claims, and unclaimed Bingo opportunities; host token required.
 - `GET /api/bingo/player/{code}/status` — check whether a restored player card is still active; player token required while the game is open.
 - `POST /api/bingo/player/{code}/claim` — submit a claimed winning line; player token required.
 - `DELETE /api/bingo/host/{code}` — close the game, return its final claim and unclaimed-opportunity summary, then delete student cards and claims; host token required.

@@ -96,7 +96,7 @@ function bingoLines(size) {
 async function bingoRoomStats(db, room) {
   const order = JSON.parse(room.draw_order_json), drawn = order.slice(0, Number(room.draw_count));
   const [players, claims] = await Promise.all([
-    db.prepare('SELECT player_id AS id, display_name AS name, card_json FROM bingo_players WHERE room_code = ? ORDER BY created_at ASC').bind(room.code).all(),
+    db.prepare('SELECT player_id AS id, display_name AS name, card_json, joined_after_start AS joinedAfterStart FROM bingo_players WHERE room_code = ? ORDER BY created_at ASC').bind(room.code).all(),
     db.prepare('SELECT c.id, c.player_id AS playerId, p.display_name AS name, c.line_label AS line, c.created_at AS createdAt FROM bingo_claims c JOIN bingo_players p ON p.player_id = c.player_id WHERE c.room_code = ? ORDER BY c.created_at ASC').bind(room.code).all()
   ]);
   const playerRows = players.results || [], claimRows = claims.results || [], claimed = new Set(claimRows.map(claim => claim.playerId)), called = new Set(drawn.map(String));
@@ -105,21 +105,23 @@ async function bingoRoomStats(db, room) {
     const card = JSON.parse(player.card_json), lines = bingoLines(room.grid_size).filter(line => line.cells.every(index => index < card.length && called.has(String(card[index]))));
     return lines.length ? [{ name: player.name, lines: lines.map(line => line.label), lineCount: lines.length }] : [];
   });
-  return { drawn, playerCount: playerRows.length, claims: claimRows, unclaimedBingos };
+  const lateJoins = playerRows.filter(player => Number(player.joinedAfterStart) === 1).map(player => ({ id: player.id, name: player.name }));
+  return { drawn, playerCount: playerRows.length, claims: claimRows, unclaimedBingos, lateJoins };
 }
 async function readBody(request) { try { return await request.json(); } catch { return null; } }
 function bearer(request) { const value = request.headers.get('Authorization') || ''; return value.startsWith('Bearer ') ? value.slice(7) : ''; }
 async function authorisedRoom(request, env, code) {
   const db = env.DB.withSession('first-primary');
-  const room = await db.prepare('SELECT code, mode, grid_size, draw_order_json, draw_count, host_token_hash, status, expires_at FROM bingo_rooms WHERE code = ?').bind(code).first();
+  const room = await db.prepare('SELECT code, mode, grid_size, draw_order_json, draw_count, late_join_policy, host_token_hash, status, expires_at FROM bingo_rooms WHERE code = ?').bind(code).first();
   if (!room || room.status !== 'open' || room.expires_at <= new Date().toISOString()) return { error: 'That game code is not active.', status: 404 };
   const token = bearer(request);
   if (!token || !constantTimeMatch(room.host_token_hash, await sha256(token))) return { error: 'Host authorisation is missing or invalid.', status: 401 };
   return { room };
 }
 async function createBingoRoom(request, env) {
-  const body = await readBody(request), size = Number(body?.size), mode = body?.mode;
+  const body = await readBody(request), size = Number(body?.size), mode = body?.mode, lateJoinPolicy = body?.lateJoinPolicy ?? 'all';
   if (!body || !Number.isInteger(size) || size < 3 || size > 5 || !['words', 'numbers'].includes(mode)) return json({ error: 'Choose words or numbers and a 3×3, 4×4 or 5×5 card.' }, 400);
+  if (!['all', 'half', 'none'].includes(lateJoinPolicy)) return json({ error: 'Choose all, half or no previously called items for late-join cards.' }, 400);
   let pool;
   if (mode === 'words') {
     if (!Array.isArray(body.words)) return json({ error: 'Add a word list.' }, 400);
@@ -143,28 +145,30 @@ async function createBingoRoom(request, env) {
   }
   if (!code) return json({ error: 'Could not create a game code. Please try again.' }, 503);
   const hostToken = randomToken();
-  await env.DB.prepare('INSERT INTO bingo_rooms (code, mode, grid_size, draw_order_json, draw_count, host_token_hash, status, created_at, expires_at) VALUES (?, ?, ?, ?, 0, ?, \'open\', ?, ?)').bind(code, mode, size, JSON.stringify(drawOrder), await sha256(hostToken), createdAt, expiresAt).run();
-  return json({ code, hostToken, mode, size, poolSize: pool.length, expiresAt }, 201);
+  await env.DB.prepare('INSERT INTO bingo_rooms (code, mode, grid_size, draw_order_json, draw_count, late_join_policy, host_token_hash, status, created_at, expires_at) VALUES (?, ?, ?, ?, 0, ?, ?, \'open\', ?, ?)').bind(code, mode, size, JSON.stringify(drawOrder), lateJoinPolicy, await sha256(hostToken), createdAt, expiresAt).run();
+  return json({ code, hostToken, mode, size, lateJoinPolicy, poolSize: pool.length, expiresAt }, 201);
 }
 async function joinBingoRoom(request, env) {
   const db = env.DB.withSession('first-primary');
   const body = await readBody(request), code = String(body?.code || '').toUpperCase(), name = validDisplayName(body?.name);
   if (!/^[A-HJ-NP-Z2-9]{6}$/.test(code)) return json({ error: 'Enter the six-character game code.' }, 400);
   if (!name) return json({ error: 'Enter a name or nickname of up to 24 characters without rude words or angle brackets.' }, 400);
-  const room = await db.prepare('SELECT code, grid_size, draw_order_json, status, expires_at FROM bingo_rooms WHERE code = ?').bind(code).first();
+  const room = await db.prepare('SELECT code, grid_size, draw_order_json, draw_count, late_join_policy, status, expires_at FROM bingo_rooms WHERE code = ?').bind(code).first();
   if (!room || room.status !== 'open' || room.expires_at <= new Date().toISOString()) return json({ error: 'That game code is not active. Ask the caller to check it.' }, 404);
-  const pool = JSON.parse(room.draw_order_json), drawn = pool.slice(0, Number(room.draw_count)), called = new Set(drawn.map(String));
-  const card = shuffled(pool).slice(0, room.grid_size * room.grid_size), preMarkedIndices = card.flatMap((item, index) => called.has(String(item)) ? [index] : []), playerToken = randomToken(), playerId = crypto.randomUUID();
-  await db.prepare('INSERT INTO bingo_players (player_id, room_code, display_name, card_json, player_token_hash, created_at) VALUES (?, ?, ?, ?, ?, ?)').bind(playerId, code, name, JSON.stringify(card), await sha256(playerToken), new Date().toISOString()).run();
+  const pool = JSON.parse(room.draw_order_json), drawn = pool.slice(0, Number(room.draw_count)), called = new Set(drawn.map(String)), policy = room.late_join_policy || 'all';
+  const card = shuffled(pool).slice(0, room.grid_size * room.grid_size), matchingIndices = card.flatMap((item, index) => called.has(String(item)) ? [index] : []);
+  const preMarkedIndices = !drawn.length || policy === 'none' ? [] : policy === 'half' ? shuffled(matchingIndices).slice(0, Math.round(matchingIndices.length / 2)).sort((a, b) => a - b) : matchingIndices;
+  const playerToken = randomToken(), playerId = crypto.randomUUID(), joinedAfterStart = drawn.length > 0;
+  await db.prepare('INSERT INTO bingo_players (player_id, room_code, display_name, card_json, player_token_hash, created_at, joined_after_start) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(playerId, code, name, JSON.stringify(card), await sha256(playerToken), new Date().toISOString(), Number(joinedAfterStart)).run();
   const priorClaims = await db.prepare('SELECT COUNT(*) AS count FROM bingo_claims WHERE room_code = ?').bind(code).first();
-  return json({ code, playerId, playerToken, name, size: room.grid_size, card, preMarkedIndices, lateJoin: drawn.length > 0, otherClaimCount: Number(priorClaims?.count || 0) }, 201);
+  return json({ code, playerId, playerToken, name, size: room.grid_size, card, preMarkedIndices, lateJoin: joinedAfterStart, lateJoinPolicy: policy, otherClaimCount: Number(priorClaims?.count || 0) }, 201);
 }
 async function hostBingoStatus(request, env, code) {
   const db = env.DB.withSession('first-primary');
   const authorised = await authorisedRoom(request, env, code);
   if (authorised.error) return json({ error: authorised.error }, authorised.status);
   const { room } = authorised, stats = await bingoRoomStats(db, room);
-  return json({ code, mode: room.mode, size: room.grid_size, ...stats, allItems: JSON.parse(room.draw_order_json), poolSize: JSON.parse(room.draw_order_json).length });
+  return json({ code, mode: room.mode, size: room.grid_size, lateJoinPolicy: room.late_join_policy || 'all', ...stats, allItems: JSON.parse(room.draw_order_json), poolSize: JSON.parse(room.draw_order_json).length });
 }
 async function drawBingoItem(request, env, code) {
   const authorised = await authorisedRoom(request, env, code);
