@@ -160,6 +160,17 @@ async function drawBingoItem(request, env, code) {
   if (!Number(result.meta?.changes || 0)) return json({ error: 'Another draw just happened. Refreshing the caller list.' }, 409);
   return json({ item: order[count], drawn: order.slice(0, count + 1), poolSize: order.length });
 }
+async function playerBingoStatus(request, env, code) {
+  const room = await env.DB.prepare('SELECT code, status, expires_at FROM bingo_rooms WHERE code = ?').bind(code).first();
+  if (!room || room.status !== 'open' || room.expires_at <= new Date().toISOString()) return json({ active: false, ended: true });
+  const token = bearer(request);
+  if (!token) return json({ error: 'Your player session is no longer active.' }, 401);
+  const players = await env.DB.prepare('SELECT player_token_hash FROM bingo_players WHERE room_code = ?').bind(code).all();
+  let authorised = false;
+  for (const player of players.results || []) if (await constantTimeMatch(player.player_token_hash, await sha256(token))) { authorised = true; break; }
+  if (!authorised) return json({ error: 'Your player session is no longer active.' }, 401);
+  return json({ active: true, ended: false });
+}
 async function submitBingoClaim(request, env, code) {
   const body = await readBody(request), token = bearer(request);
   const requestedLines = Array.isArray(body?.lines) ? body.lines : Array.isArray(body?.line) ? [body.line] : null;
@@ -221,11 +232,15 @@ export default {
       }
       if (bingoMatch && request.method === 'DELETE') {
         const auth = await authorisedRoom(request, env, bingoMatch[1]); if (auth.error) return json({ error: auth.error }, auth.status, cors);
-        await env.DB.prepare('DELETE FROM bingo_rooms WHERE code = ?').bind(bingoMatch[1]).run(); return json({ ok: true }, 200, cors);
+        await env.DB.batch([env.DB.prepare("UPDATE bingo_rooms SET status = 'closed' WHERE code = ?").bind(bingoMatch[1]), env.DB.prepare('DELETE FROM bingo_claims WHERE room_code = ?').bind(bingoMatch[1]), env.DB.prepare('DELETE FROM bingo_players WHERE room_code = ?').bind(bingoMatch[1])]); return json({ ok: true }, 200, cors);
       }
       bingoMatch = url.pathname.match(/^\/api\/bingo\/host\/([A-HJ-NP-Z2-9]{6})\/draw$/);
       if (bingoMatch && request.method === 'POST') {
         const response = await drawBingoItem(request, env, bingoMatch[1]); return new Response(response.body, { status: response.status, headers: { ...Object.fromEntries(response.headers), ...cors } });
+      }
+      bingoMatch = url.pathname.match(/^\/api\/bingo\/player\/([A-HJ-NP-Z2-9]{6})\/status$/);
+      if (bingoMatch && request.method === 'GET') {
+        const response = await playerBingoStatus(request, env, bingoMatch[1]); return new Response(response.body, { status: response.status, headers: { ...Object.fromEntries(response.headers), ...cors } });
       }
       bingoMatch = url.pathname.match(/^\/api\/bingo\/player\/([A-HJ-NP-Z2-9]{6})\/claim$/);
       if (bingoMatch && request.method === 'POST') {

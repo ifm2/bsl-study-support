@@ -10,7 +10,8 @@ The Bingo page uses the existing `bsl-daily-leaderboard` Cloudflare Worker and i
 - The host draws items one by one. Only the host screen receives and shows the drawn-item history, so students must watch and follow the caller in the room.
 - Students mark squares locally on their own device. When they press **Bingo!**, the Worker checks the selected row, column, or diagonal against that student’s server-stored card and the host’s called items.
 - The host page checks for claims every 2 seconds and shows valid claims by the name or nickname supplied when joining.
-- Rooms and their student cards are deleted when the host ends the game. Abandoned rooms expire after three hours; a daily Worker schedule deletes expired room records and their linked student cards and claims. Expired rooms are also cleaned up when a new game is created.
+- Player pages check game status every 2 seconds. When the host ends a game, each player is returned to the join form and can join another game.
+- When the host ends a game, the room is marked closed and its student cards and claims are deleted immediately. The small closed-room status record expires after three hours; a daily Worker schedule deletes expired room records. Expired rooms are also cleaned up when a new game is created.
 
 The Worker stores the room’s shuffled draw order, its progress, each player’s name and card, and valid claims. It stores no email address or account details. A room code is not a secret, so only share it with the class. Use first names or nicknames. This is intended for a classroom activity, not a high-stakes competition; it does not identify or authenticate students.
 
@@ -34,6 +35,7 @@ If the Action run fails, open the first failed step. This change needs the exist
 - `POST /api/bingo/join` — join with a room code and receive a shuffled card.
 - `POST /api/bingo/host/{code}/draw` — draw the next item; host token required.
 - `GET /api/bingo/host/{code}` — get called-item history, player count, and valid claims; host token required.
+- `GET /api/bingo/player/{code}/status` — check whether a restored player card is still active; player token required while the game is open.
 - `POST /api/bingo/player/{code}/claim` — submit a claimed winning line; player token required.
 - `DELETE /api/bingo/host/{code}` — close the game; host token required.
 
