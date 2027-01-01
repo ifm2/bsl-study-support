@@ -458,7 +458,7 @@
       "category": "watch",
       "description": "A Deaf-led broadcaster for entertainment and programmes that celebrate Deaf and sign language communities, formerly BSL Zone.",
       "bestFor": "Watch on LumoTV or YouTube.",
-      "image": "https://lumotv.co.uk/application/themes/lumotv/assets/images/icons/apple-touch-icon.png",
+      "image": "images/resources/lumotv-logo.png",
       "imageAlt": "LumoTV logo",
       "links": [
         {
@@ -489,7 +489,7 @@
       "featuredDescription": "Immerse yourself in natural BSL.",
       "sortOrder": 1,
       "lastVerified": "2026-12-03",
-      "imageSource": "https://lumotv.co.uk/application/themes/lumotv/assets/images/icons/apple-touch-icon.png",
+      "imageSource": "https://lumotv.co.uk/application/themes/lumotv/assets/images/LumoTV-logo-white.svg",
       "imageFit": "contain",
       "featuredImage": "https://lumotv.co.uk/application/files/thumbnails/page/9317/9320/7459/Untitled_800_x_450_px.webp",
       "featuredImageAlt": "LumoTV programme artwork for Unmasking, showing a swimmer in a pool",
