@@ -7,7 +7,7 @@
  <title>Bingo · BSL Study Support</title>
  <link rel="icon" href="assets/brand/bsl-logo-204.png" type="image/png" sizes="204x204">
  <link rel="stylesheet" href="style.css?v=nav-label-desktop-2">
- <link rel="stylesheet" href="bingo.css?v=mobile-readable-1">
+ <link rel="stylesheet" href="bingo.css?v=caller-grid-late-join-1">
 </head>
 <body class="bingo-page">
  <header class="site-header"><div class="wrap site-header-inner"><a class="brand-lockup" href="index.html" aria-label="BSL Study Support home"><img class="brand-icon" src="assets/brand/bsl-logo-204.png" alt=""><span class="brand-name">BSL Study Support</span></a><nav class="primary-nav" aria-label="Main navigation">
@@ -51,7 +51,9 @@
    <div class="bingo-panel-heading"><div><p class="eyebrow">Caller screen</p><h2 id="host-title">Host game</h2></div><button id="host-end-game" class="bingo-button quiet" type="button">End game</button></div>
    <p class="bingo-code-line">Students join with code <strong id="host-code"></strong></p>
    <p id="host-player-count" class="bingo-help"></p>
+   <details id="host-settings" class="host-settings" open><summary>Game settings</summary><dl id="host-settings-values" class="host-settings-values"></dl></details>
    <div class="caller-card"><p id="caller-label">Ready to call</p><div id="caller-current" class="caller-current" aria-live="polite">—</div><button id="draw-next" class="bingo-button" type="button">Draw next item</button></div>
+   <section class="called-history" aria-labelledby="reference-title"><h3 id="reference-title">Ordered caller grid</h3><p class="bingo-help">Called items are crossed out. Read the remaining items in order as you sign or call them.</p><ol id="host-reference-grid" class="host-reference-grid"></ol></section>
    <section class="called-history" aria-labelledby="called-title"><h3 id="called-title">Items you have called</h3><ol id="called-items" class="called-items"></ol></section>
    <section id="host-bingo-choice" class="host-bingo-choice" hidden aria-live="polite"><h3>Someone has a Bingo!</h3><p id="host-bingo-choice-text">A student has a valid Bingo. Choose whether to finish this game or continue calling.</p><div class="host-bingo-choice-actions"><button id="host-finish-bingo" class="bingo-button" type="button">Finish the game</button><button id="host-continue-bingo" class="bingo-button secondary" type="button">Continue for another Bingo</button></div></section>
    <section class="called-history unclaimed-bingo" aria-labelledby="unclaimed-title"><h3 id="unclaimed-title">Unclaimed Bingo opportunities <span id="unclaimed-count" class="claim-count">0</span></h3><p class="bingo-help">Students listed here currently have at least one complete line from the items called, but have not sent a valid claim.</p><ul id="unclaimed-bingo-list" class="claim-list"><li class="empty-claims">No unclaimed Bingo opportunities yet.</li></ul></section>
@@ -61,6 +63,7 @@
    <div class="bingo-panel-heading"><div><p class="eyebrow">Your card</p><h2 id="player-title">Bingo card</h2></div></div>
    <p class="bingo-code-line">Game <strong id="player-code"></strong> · <span id="player-name-label"></span></p>
    <p>Listen and watch the caller. Tap each square when you hear or see that item. Your marked squares stay on this device.</p>
+   <p id="late-join-note" class="late-join-note" role="status" hidden></p>
    <p id="other-bingo-alert" class="other-bingo-alert" role="status" aria-live="polite" hidden></p>
    <p id="player-feedback" class="bingo-feedback" role="status" aria-live="polite">Mark a complete row, column or diagonal to check for Bingo.</p>
    <div id="player-card" class="player-card" role="group" aria-label="Your bingo card"></div>
@@ -70,6 +73,6 @@
   <noscript><p class="bingo-status error">This tool needs JavaScript enabled.</p></noscript>
  <footer class="site-footer"><p class="copyright-notice">Copyright © 2026 ifm2. <span class="site-last-updated" data-site-last-updated>Last updated: checking GitHub…</span></p></footer>
  </main>
- <script src="data/data.js?v=lesson-bingo-1"></script><script src="bingo-config.js"></script><script src="bingo.js?v=peer-bingo-confetti-1"></script>
+ <script src="data/data.js?v=lesson-bingo-1"></script><script src="bingo-config.js"></script><script src="bingo.js?v=caller-grid-late-join-1"></script>
 <script src="site-footer.js?v=last-updated-1"></script></body>
 </html>

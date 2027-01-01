@@ -153,17 +153,18 @@ async function joinBingoRoom(request, env) {
   if (!name) return json({ error: 'Enter a name or nickname of up to 24 characters without rude words or angle brackets.' }, 400);
   const room = await db.prepare('SELECT code, grid_size, draw_order_json, status, expires_at FROM bingo_rooms WHERE code = ?').bind(code).first();
   if (!room || room.status !== 'open' || room.expires_at <= new Date().toISOString()) return json({ error: 'That game code is not active. Ask the caller to check it.' }, 404);
-  const pool = JSON.parse(room.draw_order_json), card = shuffled(pool).slice(0, room.grid_size * room.grid_size), playerToken = randomToken(), playerId = crypto.randomUUID();
+  const pool = JSON.parse(room.draw_order_json), drawn = pool.slice(0, Number(room.draw_count)), called = new Set(drawn.map(String));
+  const card = shuffled(pool).slice(0, room.grid_size * room.grid_size), preMarkedIndices = card.flatMap((item, index) => called.has(String(item)) ? [index] : []), playerToken = randomToken(), playerId = crypto.randomUUID();
   await db.prepare('INSERT INTO bingo_players (player_id, room_code, display_name, card_json, player_token_hash, created_at) VALUES (?, ?, ?, ?, ?, ?)').bind(playerId, code, name, JSON.stringify(card), await sha256(playerToken), new Date().toISOString()).run();
   const priorClaims = await db.prepare('SELECT COUNT(*) AS count FROM bingo_claims WHERE room_code = ?').bind(code).first();
-  return json({ code, playerId, playerToken, name, size: room.grid_size, card, otherClaimCount: Number(priorClaims?.count || 0) }, 201);
+  return json({ code, playerId, playerToken, name, size: room.grid_size, card, preMarkedIndices, lateJoin: drawn.length > 0, otherClaimCount: Number(priorClaims?.count || 0) }, 201);
 }
 async function hostBingoStatus(request, env, code) {
   const db = env.DB.withSession('first-primary');
   const authorised = await authorisedRoom(request, env, code);
   if (authorised.error) return json({ error: authorised.error }, authorised.status);
   const { room } = authorised, stats = await bingoRoomStats(db, room);
-  return json({ code, ...stats, poolSize: JSON.parse(room.draw_order_json).length });
+  return json({ code, mode: room.mode, size: room.grid_size, ...stats, allItems: JSON.parse(room.draw_order_json), poolSize: JSON.parse(room.draw_order_json).length });
 }
 async function drawBingoItem(request, env, code) {
   const authorised = await authorisedRoom(request, env, code);

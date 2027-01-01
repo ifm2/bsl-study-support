@@ -7,7 +7,9 @@ The Bingo page uses the existing `bsl-daily-leaderboard` Cloudflare Worker and i
 - A host chooses words from one or more lessons or topics, selects individual words or a random sample, enters a custom word list, or chooses a number range. The host also chooses a 3×3, 4×4, or 5×5 card.
 - For lesson vocabulary, the host can group by lesson or topic, then choose checklist-eligible words or a random sample. Fast, Medium, and Slow pace apply to lesson words, custom word lists, and number ranges; they build caller pools of about 1×, 2×, or 3.5× the card size (16, 32, or 56 items for a 4×4 card).
 - The Worker creates a short join code and gives each student a shuffled card from that pool.
+- A student joining after calls have started receives the usual full-size card. Any card items that match items already called are pre-marked; the page tells them how many were marked. They continue marking later calls as usual.
 - The host draws items one by one. Only the host screen receives and shows the drawn-item history, so students must watch and follow the caller in the room.
+- The host has an ordered, numbered reference grid of the game pool with called items crossed out, plus the selected game setup and pace in the host view.
 - Students mark squares locally on their own device. When they press **Bingo!**, the Worker checks the selected row, column, or diagonal against that student’s server-stored card and the host’s called items.
 - Claim validation reads the primary D1 session so a recently committed caller draw is visible to an immediate Bingo check.
 - The host page checks for claims every 2 seconds and shows valid claims by the name or nickname supplied when joining.
@@ -37,9 +39,9 @@ If the Action run fails, open the first failed step. This change needs the exist
 ## Endpoints added
 
 - `POST /api/bingo/games` — create a word or number game.
-- `POST /api/bingo/join` — join with a room code and receive a shuffled card.
+- `POST /api/bingo/join` — join with a room code and receive a full-size shuffled card with indices for already-called items that match it.
 - `POST /api/bingo/host/{code}/draw` — draw the next item; host token required.
-- `GET /api/bingo/host/{code}` — get called-item history, player count, valid claims, and unclaimed Bingo opportunities; host token required.
+- `GET /api/bingo/host/{code}` — get called-item history, the ordered game pool, player count, valid claims, and unclaimed Bingo opportunities; host token required.
 - `GET /api/bingo/player/{code}/status` — check whether a restored player card is still active; player token required while the game is open.
 - `POST /api/bingo/player/{code}/claim` — submit a claimed winning line; player token required.
 - `DELETE /api/bingo/host/{code}` — close the game, return its final claim and unclaimed-opportunity summary, then delete student cards and claims; host token required.
