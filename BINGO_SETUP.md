@@ -10,10 +10,10 @@ The Bingo page uses the existing `bsl-daily-leaderboard` Cloudflare Worker and i
 - The host chooses whether late joiners receive all matching previous calls pre-marked, about half selected randomly, or none. Late joiners keep a full-size card, and the host is alerted by name when someone joins after calling starts.
 - The host draws items one by one. Only the host screen receives and shows the drawn-item history, so students must watch and follow the caller in the room.
 - The host has an ordered, numbered reference grid of the game pool with called items crossed out, plus the selected game setup and pace in the host view.
-- Students mark squares locally on their own device. When they press **Bingo!**, the Worker checks the selected row, column, or diagonal against that student’s server-stored card and the host’s called items.
+- Students mark squares locally on their own device. When they press **Bingo!**, the Worker checks the selected row, column, or diagonal against that student’s server-stored card and the host’s called items. After a valid line, they can keep marking and submit another line; a fully marked card can be submitted as **Full House**.
 - Claim validation reads the primary D1 session so a recently committed caller draw is visible to an immediate Bingo check.
 - The host page checks for claims every 2 seconds and shows valid claims by the name or nickname supplied when joining.
-- A valid claim opens host controls to finish the game or continue calling for another Bingo. The player sees a short confetti celebration after the Worker confirms their claim; reduced-motion preferences disable the animation.
+- Each distinct valid line or Full House is recorded as a separate claim. A claim opens host controls to finish the game or continue calling. If the host continues, players who already called Bingo can keep marking their cards and claim further lines or Full House. The player sees a short confetti celebration after each new claim; reduced-motion preferences disable the animation.
 - Player screens check successful claims every 2 seconds; when another player gets a Bingo, they see that player's name in an announcement and confetti. Each player's own claim is celebrated immediately.
 - Player names are checked by the Worker against the shared rude-word filter before they can join. The same server-side filter is used for public leaderboard names.
 - The host sees players who currently have a complete line in the called items but have not submitted a valid claim. Ending the game shows a final summary of successful claims and these unclaimed opportunities before the game data is deleted.
@@ -28,7 +28,7 @@ Your account, D1 database, API token, GitHub Actions secrets, and leaderboard Wo
 
 1. Save and push the website changes to the repository’s `main` branch. The existing **Deploy Daily Challenge leaderboard** workflow already runs when files under `leaderboard-worker/` change.
 2. In GitHub, open the repository’s **Actions** tab and select **Deploy Daily Challenge leaderboard**. If the automatic run has not started, choose **Run workflow** and confirm the `main` branch.
-3. Open the run and wait for the green **Success** status. Its migration step should apply `0003_bingo_late_join_policy.sql` along with any earlier unapplied migrations, and the deploy step should publish the Worker. The existing Worker URL remains the same.
+3. Open the run and wait for the green **Success** status. Its migration step should apply `0004_bingo_multiple_claims.sql` along with any earlier unapplied migrations, and the deploy step should publish the Worker. The existing Worker URL remains the same.
 4. Open the published site’s **Bingo** tab. Create a small test game with at least nine words, then open the site in a second browser or device and join using its code.
 5. On the host screen, draw items. On the student screen, mark squares and try a claim. A claim should appear on the host within about two seconds. End the test game from the host screen; that deletes its room data.
 

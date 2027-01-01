@@ -87,22 +87,23 @@ function shuffled(values) {
 }
 function bingoLines(size) {
   const lines = [];
-  for (let row = 0; row < size; row++) lines.push({ label: `row ${row + 1}`, cells: Array.from({ length: size }, (_, col) => row * size + col) });
-  for (let col = 0; col < size; col++) lines.push({ label: `column ${col + 1}`, cells: Array.from({ length: size }, (_, row) => row * size + col) });
-  lines.push({ label: 'diagonal', cells: Array.from({ length: size }, (_, i) => i * size + i) });
-  lines.push({ label: 'diagonal', cells: Array.from({ length: size }, (_, i) => i * size + size - 1 - i) });
+  for (let row = 0; row < size; row++) lines.push({ key: `row:${row + 1}`, label: `row ${row + 1}`, cells: Array.from({ length: size }, (_, col) => row * size + col) });
+  for (let col = 0; col < size; col++) lines.push({ key: `column:${col + 1}`, label: `column ${col + 1}`, cells: Array.from({ length: size }, (_, row) => row * size + col) });
+  lines.push({ key: 'diagonal:main', label: 'diagonal', cells: Array.from({ length: size }, (_, i) => i * size + i) });
+  lines.push({ key: 'diagonal:anti', label: 'diagonal', cells: Array.from({ length: size }, (_, i) => i * size + size - 1 - i) });
   return lines;
 }
 async function bingoRoomStats(db, room) {
   const order = JSON.parse(room.draw_order_json), drawn = order.slice(0, Number(room.draw_count));
   const [players, claims] = await Promise.all([
     db.prepare('SELECT player_id AS id, display_name AS name, card_json, joined_after_start AS joinedAfterStart FROM bingo_players WHERE room_code = ? ORDER BY created_at ASC').bind(room.code).all(),
-    db.prepare('SELECT c.id, c.player_id AS playerId, p.display_name AS name, c.line_label AS line, c.created_at AS createdAt FROM bingo_claims c JOIN bingo_players p ON p.player_id = c.player_id WHERE c.room_code = ? ORDER BY c.created_at ASC').bind(room.code).all()
+    db.prepare('SELECT c.id, c.player_id AS playerId, c.line_key AS lineKey, p.display_name AS name, c.line_label AS line, c.created_at AS createdAt FROM bingo_claims c JOIN bingo_players p ON p.player_id = c.player_id WHERE c.room_code = ? ORDER BY c.created_at ASC').bind(room.code).all()
   ]);
-  const playerRows = players.results || [], claimRows = claims.results || [], claimed = new Set(claimRows.map(claim => claim.playerId)), called = new Set(drawn.map(String));
+  const playerRows = players.results || [], claimRows = claims.results || [], called = new Set(drawn.map(String));
   const unclaimedBingos = playerRows.flatMap(player => {
-    if (claimed.has(player.id)) return [];
-    const card = JSON.parse(player.card_json), lines = bingoLines(room.grid_size).filter(line => line.cells.every(index => index < card.length && called.has(String(card[index]))));
+    const playerClaims = claimRows.filter(claim => claim.playerId === player.id), claimedKeys = new Set(playerClaims.map(claim => claim.lineKey).filter(Boolean));
+    const legacyLabels = new Set(playerClaims.filter(claim => !claim.lineKey).map(claim => claim.line));
+    const card = JSON.parse(player.card_json), lines = bingoLines(room.grid_size).filter(line => line.cells.every(index => index < card.length && called.has(String(card[index]))) && !claimedKeys.has(line.key) && !(legacyLabels.has(line.label) && !line.key.startsWith('diagonal:')));
     return lines.length ? [{ name: player.name, lines: lines.map(line => line.label), lineCount: lines.length }] : [];
   });
   const lateJoins = playerRows.filter(player => Number(player.joinedAfterStart) === 1).map(player => ({ id: player.id, name: player.name }));
@@ -189,16 +190,18 @@ async function playerBingoStatus(request, env, code) {
   let playerId = '';
   for (const player of players.results || []) if (await constantTimeMatch(player.player_token_hash, await sha256(token))) { playerId = player.player_id; break; }
   if (!playerId) return json({ error: 'Your player session is no longer active.' }, 401);
-  const claims = await db.prepare('SELECT p.display_name AS name FROM bingo_claims c JOIN bingo_players p ON p.player_id = c.player_id WHERE c.room_code = ? AND c.player_id != ? ORDER BY c.created_at ASC').bind(code, playerId).all();
-  const otherClaims = (claims.results || []).map(claim => ({ name: claim.name }));
-  return json({ active: true, ended: false, otherClaimCount: otherClaims.length, otherClaims });
+  const claims = await db.prepare('SELECT c.id, c.player_id AS playerId, c.line_key AS lineKey, c.line_label AS line, p.display_name AS name FROM bingo_claims c JOIN bingo_players p ON p.player_id = c.player_id WHERE c.room_code = ? ORDER BY c.created_at ASC').bind(code).all();
+  const allClaims = claims.results || [], ownClaims = allClaims.filter(claim => claim.playerId === playerId).map(({ id, lineKey, line }) => ({ id, lineKey, line }));
+  const otherClaims = allClaims.filter(claim => claim.playerId !== playerId).map(({ id, name, line }) => ({ id, name, line }));
+  return json({ active: true, ended: false, ownClaims, otherClaimCount: otherClaims.length, otherClaims });
 }
 async function submitBingoClaim(request, env, code) {
   const body = await readBody(request), token = bearer(request);
   // Claims must see the caller's latest committed draw, not a lagging D1 replica.
   const db = env.DB.withSession('first-primary');
-  const requestedLines = Array.isArray(body?.lines) ? body.lines : Array.isArray(body?.line) ? [body.line] : null;
-  if (!requestedLines?.length || requestedLines.length > 12 || requestedLines.some(candidate => !Array.isArray(candidate) || candidate.length > 5 || candidate.some(value => !Number.isInteger(value)))) return json({ error: 'Choose a row, column or diagonal from your card.' }, 400);
+  const requestedLines = Array.isArray(body?.lines) ? body.lines : Array.isArray(body?.line) ? [body.line] : [];
+  const wantsFullHouse = body?.fullHouse === true;
+  if ((!requestedLines.length && !wantsFullHouse) || requestedLines.length > 12 || requestedLines.some(candidate => !Array.isArray(candidate) || candidate.length > 5 || candidate.some(value => !Number.isInteger(value)))) return json({ error: 'Choose a row, column, diagonal or full house from your card.' }, 400);
   const room = await db.prepare('SELECT code, grid_size, draw_order_json, draw_count, status, expires_at FROM bingo_rooms WHERE code = ?').bind(code).first();
   if (!room || room.status !== 'open' || room.expires_at <= new Date().toISOString()) return json({ error: 'That game is no longer active.' }, 404);
   const player = await db.prepare('SELECT player_id, display_name, card_json, player_token_hash FROM bingo_players WHERE room_code = ?').bind(code).all();
@@ -209,21 +212,26 @@ async function submitBingoClaim(request, env, code) {
   if (checkedLines.some(line => !line)) return json({ error: 'That is not a complete line on this card.' }, 400);
   const card = JSON.parse(selected.card_json), called = new Set(JSON.parse(room.draw_order_json).slice(0, room.draw_count).map(String));
   const missedByLine = checkedLines.map(line => ({ line, missed: line.cells.filter(index => index < 0 || index >= card.length || !called.has(String(card[index]))) }));
-  const winning = missedByLine.find(item => item.missed.length === 0);
+  let winning = missedByLine.find(item => item.missed.length === 0);
+  if (wantsFullHouse) {
+    const missed = card.map((value, index) => called.has(String(value)) ? -1 : index).filter(index => index >= 0);
+    if (missed.length) return json({ valid: false, message: 'Signs not yet called.', missedIndices: missed });
+    winning = { line: { key: 'full-house', label: 'full house' }, missed: [] };
+  }
   if (!winning) return json({ valid: false, message: 'Signs not yet called.', missedIndices: [...new Set(missedByLine.flatMap(item => item.missed))] });
-  const prior = await db.prepare('SELECT id, line_label AS line FROM bingo_claims WHERE room_code = ? AND player_id = ?').bind(code, selected.player_id).first();
-  if (prior) return json({ valid: true, alreadySubmitted: true, id: prior.id, line: prior.line });
+  const priorClaims = await db.prepare('SELECT id, line_key AS lineKey, line_label AS line FROM bingo_claims WHERE room_code = ? AND player_id = ?').bind(code, selected.player_id).all();
+  const prior = (priorClaims.results || []).find(claim => claim.lineKey === winning.line.key || (!claim.lineKey && !winning.line.key.startsWith('diagonal:') && claim.line === winning.line.label));
+  if (prior) return json({ valid: true, alreadySubmitted: true, id: prior.id, line: prior.line, lineKey: prior.lineKey || winning.line.key });
   const id = crypto.randomUUID(), createdAt = new Date().toISOString();
   try {
-    await db.prepare('INSERT INTO bingo_claims (id, room_code, player_id, line_label, created_at) VALUES (?, ?, ?, ?, ?)').bind(id, code, selected.player_id, winning.line.label, createdAt).run();
+    await db.prepare('INSERT INTO bingo_claims (id, room_code, player_id, line_key, line_label, created_at) VALUES (?, ?, ?, ?, ?, ?)').bind(id, code, selected.player_id, winning.line.key, winning.line.label, createdAt).run();
   } catch (error) {
     if (!/unique|constraint/i.test(String(error?.message || error))) throw error;
-    const racedClaim = await db.prepare('SELECT line_label AS line FROM bingo_claims WHERE room_code = ? AND player_id = ?').bind(code, selected.player_id).first();
+    const racedClaim = await db.prepare('SELECT id, line_key AS lineKey, line_label AS line FROM bingo_claims WHERE room_code = ? AND player_id = ? AND line_key = ?').bind(code, selected.player_id, winning.line.key).first();
     if (!racedClaim) throw error;
-    const raced = await db.prepare('SELECT id FROM bingo_claims WHERE room_code = ? AND player_id = ?').bind(code, selected.player_id).first();
-    return json({ valid: true, alreadySubmitted: true, id: raced?.id, line: racedClaim.line });
+    return json({ valid: true, alreadySubmitted: true, id: racedClaim.id, line: racedClaim.line, lineKey: racedClaim.lineKey });
   }
-  return json({ valid: true, id, line: winning.line.label }, 201);
+  return json({ valid: true, id, line: winning.line.label, lineKey: winning.line.key }, 201);
 }
 async function withinRateLimit(request, env) {
   const ip = request.headers.get('CF-Connecting-IP');
