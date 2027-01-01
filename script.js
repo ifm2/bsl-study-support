@@ -251,6 +251,7 @@ function chooseLesson(lesson) {
   description.append(sourceLink,document.createTextNode('.'));
  } else description.textContent=currentLevel===1 && currentLesson===0 ? 'The fingerspelling alphabet is a useful first skill in BSL. Below you will find videos for each letter for left- and right-handed signers. You may find the first-person point-of-view videos easier when starting.' : currentLevel===2 ? 'Vocabulary grouped by topic. Entries awaiting video remain available in Dictionary.' : currentLevel===3 ? 'Full course vocabulary, grouped into lessons. Suggested videos are unverified.' : '';
  $('alphabet-intro-videos').hidden=!(studyMode==='dictionary'&&currentLevel===1&&currentLesson===0);
+ $('handedness-guide').hidden=!(currentLevel===1&&currentLesson===0);
  $('search').value=''; practiceCategory=''; resetPractice(); render();
 }
 function setStudyMode(mode) {
@@ -281,6 +282,7 @@ function setStudyMode(mode) {
  $('lesson-nav').closest('.lesson-picker').hidden=mode==='master-quiz';
  $('intro').hidden=mode==='master-quiz';
  $('alphabet-intro-videos').hidden=!(mode==='dictionary'&&currentLevel===1&&currentLesson===0);
+ $('handedness-guide').hidden=!(mode!=='master-quiz'&&currentLevel===1&&currentLesson===0);
  $('hide-details').closest('.check-control').hidden=mode==='master-quiz';
  $('category-nav').hidden=mode==='master-quiz';
  $('stats').hidden=mode==='master-quiz';
