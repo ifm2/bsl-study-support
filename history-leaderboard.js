@@ -61,7 +61,8 @@
     setStatuses('Loading today’s scores…');
     try {
       const result = await request(`/api/leaderboard?date=${encodeURIComponent(date)}`);
-      showScores(result.scores || []); setStatuses('');
+      if (date === londonDate()) { showScores(result.scores || []); setStatuses(''); }
+      else { renderScores($('daily-results-board-list'), result.scores || [], 'No scores submitted for this date yet.'); $('daily-results-board-status').textContent = ''; }
     } catch (error) {
       setStatuses(error.message || 'Could not load the leaderboard.');
     }
@@ -87,6 +88,12 @@
     panel.hidden = !configured;
     if (!configured) return;
     $('daily-score-submit-status').textContent = '';
+    const isToday = result.date === londonDate();
+    $('daily-leaderboard-submit-heading').textContent = isToday ? 'Add your score to today’s leaderboard' : `Add your score for ${displayDate(result.date)}`;
+    $('daily-results-board-heading').textContent = isToday ? 'Today’s leaderboard' : `Leaderboard · ${displayDate(result.date)}`;
+    $('daily-results-weekly-board').hidden = true;
+    $('daily-results-weekly-list').replaceChildren();
+    $('daily-results-weekly-status').textContent = '';
     $('daily-score-name').value = '';
     refresh(result.date);
   }
@@ -98,23 +105,26 @@
     button.disabled = true; $('daily-score-submit-status').textContent = 'Submitting score…';
     try {
       const result = await request('/api/scores', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...pendingResult, name, browserId: browserId() }) });
-      showScores(result.scores || []); setStatuses('');
+      const isToday = pendingResult.date === londonDate();
+      if (isToday) { showScores(result.scores || []); setStatuses(''); }
+      else { renderScores($('daily-results-board-list'), result.scores || [], 'No scores submitted for this date yet.'); $('daily-results-board-status').textContent = ''; }
       const form = $('daily-score-form');
       form.hidden = true;
       form.previousElementSibling.hidden = true;
       form.previousElementSibling.previousElementSibling.textContent = 'Leaderboard updated';
-      const weeklyScores = await refreshWeekly(pendingResult.date);
+      const weeklyScores = await refreshWeekly(londonDate());
       const weeklyPanel = $('daily-results-weekly-board');
       weeklyPanel.hidden = false;
       if (weeklyScores) {
         renderScores($('daily-results-weekly-list'), weeklyScores, 'No scores submitted this week yet.', true);
         const onWeeklyBoard = weeklyScores.some(score => score.name === name && Number(score.score) === Number(pendingResult.score) && score.date === pendingResult.date);
+        const dailyBoardLabel = isToday ? 'today’s leaderboard' : `the leaderboard for ${displayDate(pendingResult.date)}`;
         $('daily-score-submit-status').textContent = onWeeklyBoard
-          ? 'Your score is on today’s leaderboard and the Weekly Top 5. The Weekly Top 5 is also shown below.'
-          : 'Your score is on today’s leaderboard, but not in the Weekly Top 5. The Weekly Top 5 is shown below.';
+          ? `Your score is on ${dailyBoardLabel} and the Weekly Top 5. The Weekly Top 5 is also shown below.`
+          : `Your score is on ${dailyBoardLabel}, but not in the Weekly Top 5. The Weekly Top 5 is shown below.`;
       } else {
         $('daily-results-weekly-status').textContent = 'Could not load the weekly leaderboard. Scroll up to view the scoreboard.';
-        $('daily-score-submit-status').textContent = 'Your score is on today’s leaderboard. Scroll up to view today’s and weekly scoreboards.';
+        $('daily-score-submit-status').textContent = `Your score is on the leaderboard for ${displayDate(pendingResult.date)}. Scroll up to view the leaderboard and Weekly Top 5.`;
       }
       $('daily-public-board').open = true;
     } catch (error) {

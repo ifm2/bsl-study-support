@@ -253,7 +253,8 @@ export default {
         const placementOnlyTotal = total === 5;
         const storedCorrect = correct + (placementOnlyTotal ? 1 : 0);
         const browserId = typeof body.browserId === 'string' ? body.browserId : '';
-        if (!validDate(date) || date !== londonDate()) return json({ error: 'Scores can only be submitted for today in Europe/London.' }, 400, cors);
+        const today = londonDate();
+        if (!validDate(date) || date < weekStartDate(today) || date > today) return json({ error: 'Scores can only be submitted for a date in the current Weekly Top 5 period.' }, 400, cors);
         if (!name) return json({ error: 'Use a display name of up to 24 characters without rude words or angle brackets.' }, 400, cors);
         const validCounts = Number.isInteger(correct) && (placementOnlyTotal ? correct >= 0 && correct <= 5 : total === 6 && correct >= 1 && correct <= 6);
         if (!Number.isFinite(score) || score < 0 || score > 5 || !validCounts || (total !== 5 && total !== 6) || score > correct + 0.001) return json({ error: 'That score is not valid for this six-event challenge.' }, 400, cors);
