@@ -11,6 +11,10 @@ The Bingo page uses the existing `bsl-daily-leaderboard` Cloudflare Worker and i
 - Students mark squares locally on their own device. When they press **Bingo!**, the Worker checks the selected row, column, or diagonal against that student’s server-stored card and the host’s called items.
 - Claim validation reads the primary D1 session so a recently committed caller draw is visible to an immediate Bingo check.
 - The host page checks for claims every 2 seconds and shows valid claims by the name or nickname supplied when joining.
+- A valid claim opens host controls to finish the game or continue calling for another Bingo. The player sees a short confetti celebration after the Worker confirms their claim; reduced-motion preferences disable the animation.
+- Player screens check successful claims every 2 seconds; when another player gets a Bingo, they see that player's name in an announcement and confetti. Each player's own claim is celebrated immediately.
+- Player names are checked by the Worker against the shared rude-word filter before they can join. The same server-side filter is used for public leaderboard names.
+- The host sees players who currently have a complete line in the called items but have not submitted a valid claim. Ending the game shows a final summary of successful claims and these unclaimed opportunities before the game data is deleted.
 - Player pages check game status every 2 seconds. When the host ends a game, each player is returned to the join form and can join another game.
 - When the host ends a game, the room is marked closed and its student cards and claims are deleted immediately. The small closed-room status record expires after three hours; a daily Worker schedule deletes expired room records. Expired rooms are also cleaned up when a new game is created.
 
@@ -35,9 +39,9 @@ If the Action run fails, open the first failed step. This change needs the exist
 - `POST /api/bingo/games` — create a word or number game.
 - `POST /api/bingo/join` — join with a room code and receive a shuffled card.
 - `POST /api/bingo/host/{code}/draw` — draw the next item; host token required.
-- `GET /api/bingo/host/{code}` — get called-item history, player count, and valid claims; host token required.
+- `GET /api/bingo/host/{code}` — get called-item history, player count, valid claims, and unclaimed Bingo opportunities; host token required.
 - `GET /api/bingo/player/{code}/status` — check whether a restored player card is still active; player token required while the game is open.
 - `POST /api/bingo/player/{code}/claim` — submit a claimed winning line; player token required.
-- `DELETE /api/bingo/host/{code}` — close the game; host token required.
+- `DELETE /api/bingo/host/{code}` — close the game, return its final claim and unclaimed-opportunity summary, then delete student cards and claims; host token required.
 
 All endpoints are restricted by the same allowed-origin setting as the existing leaderboard Worker.

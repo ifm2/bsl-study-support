@@ -93,6 +93,20 @@ function bingoLines(size) {
   lines.push({ label: 'diagonal', cells: Array.from({ length: size }, (_, i) => i * size + size - 1 - i) });
   return lines;
 }
+async function bingoRoomStats(db, room) {
+  const order = JSON.parse(room.draw_order_json), drawn = order.slice(0, Number(room.draw_count));
+  const [players, claims] = await Promise.all([
+    db.prepare('SELECT player_id AS id, display_name AS name, card_json FROM bingo_players WHERE room_code = ? ORDER BY created_at ASC').bind(room.code).all(),
+    db.prepare('SELECT c.id, c.player_id AS playerId, p.display_name AS name, c.line_label AS line, c.created_at AS createdAt FROM bingo_claims c JOIN bingo_players p ON p.player_id = c.player_id WHERE c.room_code = ? ORDER BY c.created_at ASC').bind(room.code).all()
+  ]);
+  const playerRows = players.results || [], claimRows = claims.results || [], claimed = new Set(claimRows.map(claim => claim.playerId)), called = new Set(drawn.map(String));
+  const unclaimedBingos = playerRows.flatMap(player => {
+    if (claimed.has(player.id)) return [];
+    const card = JSON.parse(player.card_json), lines = bingoLines(room.grid_size).filter(line => line.cells.every(index => index < card.length && called.has(String(card[index]))));
+    return lines.length ? [{ name: player.name, lines: lines.map(line => line.label), lineCount: lines.length }] : [];
+  });
+  return { drawn, playerCount: playerRows.length, claims: claimRows, unclaimedBingos };
+}
 async function readBody(request) { try { return await request.json(); } catch { return null; } }
 function bearer(request) { const value = request.headers.get('Authorization') || ''; return value.startsWith('Bearer ') ? value.slice(7) : ''; }
 async function authorisedRoom(request, env, code) {
@@ -136,23 +150,20 @@ async function joinBingoRoom(request, env) {
   const db = env.DB.withSession('first-primary');
   const body = await readBody(request), code = String(body?.code || '').toUpperCase(), name = validDisplayName(body?.name);
   if (!/^[A-HJ-NP-Z2-9]{6}$/.test(code)) return json({ error: 'Enter the six-character game code.' }, 400);
-  if (!name) return json({ error: 'Enter a name or nickname of up to 24 characters.' }, 400);
+  if (!name) return json({ error: 'Enter a name or nickname of up to 24 characters without rude words or angle brackets.' }, 400);
   const room = await db.prepare('SELECT code, grid_size, draw_order_json, status, expires_at FROM bingo_rooms WHERE code = ?').bind(code).first();
   if (!room || room.status !== 'open' || room.expires_at <= new Date().toISOString()) return json({ error: 'That game code is not active. Ask the caller to check it.' }, 404);
   const pool = JSON.parse(room.draw_order_json), card = shuffled(pool).slice(0, room.grid_size * room.grid_size), playerToken = randomToken(), playerId = crypto.randomUUID();
   await db.prepare('INSERT INTO bingo_players (player_id, room_code, display_name, card_json, player_token_hash, created_at) VALUES (?, ?, ?, ?, ?, ?)').bind(playerId, code, name, JSON.stringify(card), await sha256(playerToken), new Date().toISOString()).run();
-  return json({ code, playerId, playerToken, name, size: room.grid_size, card }, 201);
+  const priorClaims = await db.prepare('SELECT COUNT(*) AS count FROM bingo_claims WHERE room_code = ?').bind(code).first();
+  return json({ code, playerId, playerToken, name, size: room.grid_size, card, otherClaimCount: Number(priorClaims?.count || 0) }, 201);
 }
 async function hostBingoStatus(request, env, code) {
   const db = env.DB.withSession('first-primary');
   const authorised = await authorisedRoom(request, env, code);
   if (authorised.error) return json({ error: authorised.error }, authorised.status);
-  const { room } = authorised, order = JSON.parse(room.draw_order_json), drawn = order.slice(0, room.draw_count);
-  const [players, claims] = await Promise.all([
-    db.prepare('SELECT COUNT(*) AS count FROM bingo_players WHERE room_code = ?').bind(code).first(),
-    db.prepare('SELECT c.id, p.display_name AS name, c.line_label AS line, c.created_at AS createdAt FROM bingo_claims c JOIN bingo_players p ON p.player_id = c.player_id WHERE c.room_code = ? ORDER BY c.created_at ASC').bind(code).all()
-  ]);
-  return json({ code, drawn, poolSize: order.length, playerCount: Number(players?.count || 0), claims: claims.results || [] });
+  const { room } = authorised, stats = await bingoRoomStats(db, room);
+  return json({ code, ...stats, poolSize: JSON.parse(room.draw_order_json).length });
 }
 async function drawBingoItem(request, env, code) {
   const authorised = await authorisedRoom(request, env, code);
@@ -169,11 +180,13 @@ async function playerBingoStatus(request, env, code) {
   if (!room || room.status !== 'open' || room.expires_at <= new Date().toISOString()) return json({ active: false, ended: true });
   const token = bearer(request);
   if (!token) return json({ error: 'Your player session is no longer active.' }, 401);
-  const players = await db.prepare('SELECT player_token_hash FROM bingo_players WHERE room_code = ?').bind(code).all();
-  let authorised = false;
-  for (const player of players.results || []) if (await constantTimeMatch(player.player_token_hash, await sha256(token))) { authorised = true; break; }
-  if (!authorised) return json({ error: 'Your player session is no longer active.' }, 401);
-  return json({ active: true, ended: false });
+  const players = await db.prepare('SELECT player_id, player_token_hash FROM bingo_players WHERE room_code = ?').bind(code).all();
+  let playerId = '';
+  for (const player of players.results || []) if (await constantTimeMatch(player.player_token_hash, await sha256(token))) { playerId = player.player_id; break; }
+  if (!playerId) return json({ error: 'Your player session is no longer active.' }, 401);
+  const claims = await db.prepare('SELECT p.display_name AS name FROM bingo_claims c JOIN bingo_players p ON p.player_id = c.player_id WHERE c.room_code = ? AND c.player_id != ? ORDER BY c.created_at ASC').bind(code, playerId).all();
+  const otherClaims = (claims.results || []).map(claim => ({ name: claim.name }));
+  return json({ active: true, ended: false, otherClaimCount: otherClaims.length, otherClaims });
 }
 async function submitBingoClaim(request, env, code) {
   const body = await readBody(request), token = bearer(request);
@@ -194,7 +207,7 @@ async function submitBingoClaim(request, env, code) {
   const winning = missedByLine.find(item => item.missed.length === 0);
   if (!winning) return json({ valid: false, message: 'Signs not yet called.', missedIndices: [...new Set(missedByLine.flatMap(item => item.missed))] });
   const prior = await db.prepare('SELECT id, line_label AS line FROM bingo_claims WHERE room_code = ? AND player_id = ?').bind(code, selected.player_id).first();
-  if (prior) return json({ valid: true, alreadySubmitted: true, line: prior.line });
+  if (prior) return json({ valid: true, alreadySubmitted: true, id: prior.id, line: prior.line });
   const id = crypto.randomUUID(), createdAt = new Date().toISOString();
   try {
     await db.prepare('INSERT INTO bingo_claims (id, room_code, player_id, line_label, created_at) VALUES (?, ?, ?, ?, ?)').bind(id, code, selected.player_id, winning.line.label, createdAt).run();
@@ -202,9 +215,10 @@ async function submitBingoClaim(request, env, code) {
     if (!/unique|constraint/i.test(String(error?.message || error))) throw error;
     const racedClaim = await db.prepare('SELECT line_label AS line FROM bingo_claims WHERE room_code = ? AND player_id = ?').bind(code, selected.player_id).first();
     if (!racedClaim) throw error;
-    return json({ valid: true, alreadySubmitted: true, line: racedClaim.line });
+    const raced = await db.prepare('SELECT id FROM bingo_claims WHERE room_code = ? AND player_id = ?').bind(code, selected.player_id).first();
+    return json({ valid: true, alreadySubmitted: true, id: raced?.id, line: racedClaim.line });
   }
-  return json({ valid: true, line: winning.line.label }, 201);
+  return json({ valid: true, id, line: winning.line.label }, 201);
 }
 async function withinRateLimit(request, env) {
   const ip = request.headers.get('CF-Connecting-IP');
@@ -238,7 +252,8 @@ export default {
       }
       if (bingoMatch && request.method === 'DELETE') {
         const auth = await authorisedRoom(request, env, bingoMatch[1]); if (auth.error) return json({ error: auth.error }, auth.status, cors);
-        await env.DB.batch([env.DB.prepare("UPDATE bingo_rooms SET status = 'closed' WHERE code = ?").bind(bingoMatch[1]), env.DB.prepare('DELETE FROM bingo_claims WHERE room_code = ?').bind(bingoMatch[1]), env.DB.prepare('DELETE FROM bingo_players WHERE room_code = ?').bind(bingoMatch[1])]); return json({ ok: true }, 200, cors);
+        const db = env.DB.withSession('first-primary'), stats = await bingoRoomStats(db, auth.room);
+        await env.DB.batch([env.DB.prepare("UPDATE bingo_rooms SET status = 'closed' WHERE code = ?").bind(bingoMatch[1]), env.DB.prepare('DELETE FROM bingo_claims WHERE room_code = ?').bind(bingoMatch[1]), env.DB.prepare('DELETE FROM bingo_players WHERE room_code = ?').bind(bingoMatch[1])]); return json({ ok: true, ...stats }, 200, cors);
       }
       bingoMatch = url.pathname.match(/^\/api\/bingo\/host\/([A-HJ-NP-Z2-9]{6})\/draw$/);
       if (bingoMatch && request.method === 'POST') {
