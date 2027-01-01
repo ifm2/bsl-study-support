@@ -19,7 +19,7 @@
     { id: 'closed-hand', name: 'Closed hand', description: 'Fingers make a fist and the thumb rests gently over the index finger.', fingers: ['fold','fold','fold','fold'], thumb: 'rest' },
     { id: 'claw', name: 'Claw handshape', description: 'Fingers curve forward as if gently grasping an object.', fingers: ['claw','claw','claw','claw'], thumb: 'claw' },
     { id: 'thumb-up', name: 'Good thumb', description: 'The thumb points upward while the other fingers close into the palm.', fingers: ['fold','fold','fold','fold'], thumb: 'up' },
-    { id: 'm', name: 'M handshape', description: 'The first three fingers extend together; the thumb and little finger tuck in.', fingers: ['up','up','up','fold'], thumb: 'tucked', spread: false },
+    { id: 'm', name: 'M handshape', description: 'Index, middle and ring fingers extend together; the little finger folds in and the thumb crosses over it.', fingers: ['up','up','up','fold'], thumb: 'tucked', spread: false },
     { id: 'open-pinch', name: 'Open pinch', description: 'Index finger and thumb extend as if ready to pinch; the other fingers fold in.', fingers: ['pinch-up','fold','fold','fold'], thumb: 'pinch' },
     { id: 'bent-v', name: 'Bent V handshape', description: 'Index and middle fingers form a V and bend slightly; the other fingers fold in.', fingers: ['bent','bent','fold','fold'], thumb: 'tucked', spread: true }
   ];
